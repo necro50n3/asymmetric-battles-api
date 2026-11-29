@@ -2,6 +2,7 @@ package com.necro.asymmetric.battles.common.compat;
 
 public enum ModCompat {
     RCT_API("rctapi"),
+    RCT_MOD("rctmod"),
     MEGA_SHOWDOWN("mega_showdown");
 
     private final String modid;

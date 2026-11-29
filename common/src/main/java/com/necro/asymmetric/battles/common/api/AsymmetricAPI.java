@@ -19,14 +19,12 @@ import com.necro.asymmetric.battles.common.api.spawning.BattleSpawnablePosition;
 import com.necro.asymmetric.battles.common.network.AsymmetricNetworkMessages;
 import com.necro.asymmetric.battles.common.registry.SpawnPoolTypeRegistry;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
+import java.util.*;
 import java.util.function.Supplier;
 
 /**
@@ -138,6 +136,11 @@ public class AsymmetricAPI {
                 .stream().filter(LastBattleCriticalHitsEvolutionProgress.class::isInstance)
                 .forEach(EvolutionProgress::reset);
         });
+        if (actor instanceof PlayerBattleActor playerActor) {
+            BattleActor foeActor = Arrays.stream(battleSide.getOppositeSide().getActors()).filter(a -> !(a instanceof DummyBattleActor)).findFirst().orElse(null);
+            ResourceLocation theme = foeActor != null ? AsymmetricBattleBuilder.getBattleTheme(foeActor) : null;
+            if (theme != null) playerActor.setBattleTheme(theme);
+        }
 
         List<String> messages = new ArrayList<>();
         messages.add(String.format(

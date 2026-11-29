@@ -12,6 +12,8 @@ import com.cobblemon.mod.common.entity.npc.NPCBattleActor;
 import com.necro.asymmetric.battles.common.api.actor.HordeBattleActor;
 import com.necro.asymmetric.battles.common.battle.InvalidDummyActorError;
 import com.necro.asymmetric.battles.common.api.actor.DummyBattleActor;
+import com.necro.asymmetric.battles.common.compat.ModCompat;
+import com.necro.asymmetric.battles.common.compat.rctapi.RCTAsymmetricCompat;
 import com.necro.asymmetric.battles.common.util.PokemonLocatorUtils;
 import kotlin.Unit;
 import net.minecraft.resources.ResourceLocation;
@@ -319,13 +321,15 @@ public class AsymmetricBattleBuilder {
      * @param actor The battle actor to query.
      * @return The {@link ResourceLocation} of the battle theme, or {@code null} if none is specified.
      */
-    private static ResourceLocation getBattleTheme(BattleActor actor) {
-        return switch (actor) {
+    static ResourceLocation getBattleTheme(BattleActor actor) {
+        ResourceLocation theme = switch (actor) {
             case PlayerBattleActor playerActor -> playerActor.getBattleTheme();
             case PokemonBattleActor pokemonActor when pokemonActor.getEntity() != null -> pokemonActor.getEntity().getBattleTheme();
             case NPCBattleActor npcActor -> npcActor.getEntity().getBattleTheme();
             case HordeBattleActor hordeActor when hordeActor.getEntity() != null -> hordeActor.getEntity().getBattleTheme();
             case null, default -> null;
         };
+        if (theme == null && ModCompat.RCT_API.isLoaded()) return RCTAsymmetricCompat.getTheme(actor);
+        return theme;
     }
 }

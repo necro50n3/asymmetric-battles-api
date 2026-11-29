@@ -40,6 +40,7 @@ dependencies {
 
     modRuntimeOnly "dev.architectury:architectury-fabric:13.0.8"
     modImplementation "curse.maven:radical-cobblemon-trainers-api-1152792:8876927"
+    modCompileOnly "curse.maven:radical-cobblemon-trainers-1009534:8951163"
 
     modRuntimeOnly "io.wispforest:accessories-fabric:1.1.0-beta.52+1.21.1"
     modCompileOnly "curse.maven:cobblemon-mega-showdown-1189523:8870188"
