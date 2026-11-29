@@ -1,6 +1,8 @@
 package com.necro.asymmetric.battles.common.api;
 
+import com.cobblemon.mod.common.api.battles.model.actor.AIBattleActor;
 import com.cobblemon.mod.common.api.battles.model.actor.BattleActor;
+import com.cobblemon.mod.common.api.battles.model.actor.EntityBackedBattleActor;
 import com.cobblemon.mod.common.api.storage.party.PlayerPartyStore;
 import com.cobblemon.mod.common.battles.*;
 import com.cobblemon.mod.common.battles.actor.PlayerBattleActor;
@@ -14,6 +16,7 @@ import com.necro.asymmetric.battles.common.util.PokemonLocatorUtils;
 import kotlin.Unit;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
@@ -71,8 +74,8 @@ public class AsymmetricBattleBuilder {
         List<PlayerPartyStore> battlePartyStores = new ArrayList<>();
         ErroredBattleStart errors = new ErroredBattleStart();
 
-        checkPlayerActor(p1, errors, getBattleTheme(p2), adjustLevel, battlePartyStores);
-        checkPlayerActor(p2, errors, getBattleTheme(p1), adjustLevel, battlePartyStores);
+        checkActor(p1, errors, format, getBattleTheme(p2), adjustLevel, battlePartyStores);
+        checkActor(p2, errors, format, getBattleTheme(p1), adjustLevel, battlePartyStores);
 
         if (errors.isEmpty()) {
             BattleSide side1 = new BattleSide(p1);
@@ -151,7 +154,7 @@ public class AsymmetricBattleBuilder {
      * @return A {@link BattleStartResult} containing the started battle or validation errors.
      */
     private static BattleStartResult multiBattle(BattleActor p1, BattleActor p2, BattleActor p3, BattleActor p4, int adjustLevel) {
-        List<PlayerPartyStore> battlePartyStores = new ArrayList<>();
+        List<PlayerPartyStore> playerPartyStores = new ArrayList<>();
         ErroredBattleStart errors = new ErroredBattleStart();
 
         if (p1 instanceof DummyBattleActor || p2 instanceof DummyBattleActor) {
@@ -160,10 +163,10 @@ public class AsymmetricBattleBuilder {
         else {
             ResourceLocation side1Theme = getBattleTheme(p1);
             ResourceLocation side2Theme = getBattleTheme(p2);
-            checkPlayerActor(p1, errors, side2Theme, adjustLevel, battlePartyStores);
-            checkPlayerActor(p2, errors, side2Theme, adjustLevel, battlePartyStores);
-            checkPlayerActor(p3, errors, side1Theme, adjustLevel, battlePartyStores);
-            checkPlayerActor(p4, errors, side1Theme, adjustLevel, battlePartyStores);
+            checkActor(p1, errors, BattleFormat.Companion.getGEN_9_MULTI(), side2Theme, adjustLevel, playerPartyStores);
+            checkActor(p2, errors, BattleFormat.Companion.getGEN_9_MULTI(), side1Theme, adjustLevel, playerPartyStores);
+            checkActor(p3, errors, BattleFormat.Companion.getGEN_9_MULTI(), side2Theme, adjustLevel, playerPartyStores);
+            checkActor(p4, errors, BattleFormat.Companion.getGEN_9_MULTI(), side1Theme, adjustLevel, playerPartyStores);
         }
 
         if (errors.isEmpty()) {
@@ -172,7 +175,7 @@ public class AsymmetricBattleBuilder {
             PokemonLocatorUtils.rearrangeBattle(side1, side2);
             return BattleRegistry.startBattle(BattleFormat.Companion.getGEN_9_MULTI(), side1, side2, true)
                 .ifSuccessful(battle -> {
-                    battle.getBattlePartyStores().addAll(battlePartyStores);
+                    battle.getBattlePartyStores().addAll(playerPartyStores);
                     return Unit.INSTANCE;
                 });
         }
@@ -201,7 +204,7 @@ public class AsymmetricBattleBuilder {
         BattleFormat battleFormat = AsymmetricBattleFormats.GEN_9_HORDE;
         ErroredBattleStart errors = new ErroredBattleStart();
 
-        checkPlayerActor(p1, errors, getBattleTheme(p2), -1, List.of());
+        checkActor(p1, errors, battleFormat, getBattleTheme(p2), -1, List.of());
 
         if (errors.isEmpty()) {
             BattleSide side1 = new BattleSide(p1);
@@ -213,21 +216,38 @@ public class AsymmetricBattleBuilder {
     }
 
     /**
+     * Validates an actor's battle eligibility, applies level adjustments to a temporary party store,
+     * checks for busy/fainted Pokémon, and configures the opposing battle BGM theme.
+     *
+     * @param actor              The actor to validate.
+     * @param errors             The error accumulator.
+     * @param battleTheme        The battle theme BGM to assign to the player.
+     * @param adjustLevel        Target level scaling, or {@code -1}.
+     * @param battlePartyStores  Output list storing temporary cloned party data for level-scaled battles.
+     *
+     * @see checkPlayerActor
+     * @see checkAiActor
+     */
+    private static void checkActor(BattleActor actor, ErroredBattleStart errors, BattleFormat format, @Nullable ResourceLocation battleTheme, int adjustLevel, List<PlayerPartyStore> battlePartyStores) {
+        if (actor instanceof PlayerBattleActor playerActor) checkPlayerActor(playerActor, errors, format, battleTheme, adjustLevel, battlePartyStores);
+        else if (actor instanceof AIBattleActor aiActor && actor instanceof EntityBackedBattleActor<?>) checkAiActor(aiActor, errors, format, adjustLevel);
+    }
+
+    /**
      * Validates a player actor's battle eligibility, applies level adjustments to a temporary party store,
      * checks for busy/fainted Pokémon, and configures the opposing battle BGM theme.
      *
-     * @param actor              The actor to validate (ignored if not a {@link PlayerBattleActor}).
+     * @param actor              The player to validate.
      * @param errors             The error accumulator.
      * @param battleTheme        The battle theme BGM to assign to the player.
      * @param adjustLevel        Target level scaling, or {@code -1}.
      * @param battlePartyStores  Output list storing temporary cloned party data for level-scaled battles.
      */
-    private static void checkPlayerActor(BattleActor actor, ErroredBattleStart errors, @Nullable ResourceLocation battleTheme, int adjustLevel, List<PlayerPartyStore> battlePartyStores) {
-        if (!(actor instanceof PlayerBattleActor playerActor)) return;
-        ServerPlayer player = playerActor.getEntity();
+    private static void checkPlayerActor(PlayerBattleActor actor, ErroredBattleStart errors, BattleFormat format, @Nullable ResourceLocation battleTheme, int adjustLevel, List<PlayerPartyStore> battlePartyStores) {
+        ServerPlayer player = actor.getEntity();
         if (player == null) return;
 
-        List<BattlePokemon> battleTeam = playerActor.getPokemonList();
+        List<BattlePokemon> battleTeam = actor.getPokemonList();
 
         if (adjustLevel > 0) {
             PlayerPartyStore tempStore = new PlayerPartyStore(player.getUUID());
@@ -241,22 +261,56 @@ public class AsymmetricBattleBuilder {
         }
 
         if (!battleTeam.isEmpty() && battleTeam.getFirst().getHealth() <= 0) {
-            errors.getParticipantErrors().get(playerActor).add(BattleStartError.Companion.insufficientPokemon(
+            errors.getParticipantErrors().get(actor).add(BattleStartError.Companion.insufficientPokemon(
                 player,
-                BattleFormat.Companion.getGEN_9_MULTI().getBattleType().getSlotsPerActor(),
-                playerActor.getPokemonList().size()
+                format.getBattleType().getSlotsPerActor(),
+                actor.getPokemonList().size()
             ));
         }
 
-        if (playerActor.getPokemonList().stream().anyMatch(battlePokemon -> battlePokemon.getEntity() != null && battlePokemon.getEntity().isBusy())) {
-            errors.getParticipantErrors().get(playerActor).add(BattleStartError.Companion.targetIsBusy(player.getDisplayName()));
+        if (actor.getPokemonList().stream().anyMatch(battlePokemon -> battlePokemon.getEntity() != null && battlePokemon.getEntity().isBusy())) {
+            errors.getParticipantErrors().get(actor).add(BattleStartError.Companion.targetIsBusy(player.getDisplayName()));
         }
 
         if (BattleRegistry.getBattleByParticipatingPlayer(player) != null) {
-            errors.getParticipantErrors().get(playerActor).add(BattleStartError.Companion.alreadyInBattle(playerActor));
+            errors.getParticipantErrors().get(actor).add(BattleStartError.Companion.alreadyInBattle(actor));
         }
 
-        if (battleTheme != null) playerActor.setBattleTheme(battleTheme);
+        if (battleTheme != null) actor.setBattleTheme(battleTheme);
+    }
+
+    /**
+     * Validates an AI actor's battle eligibility, applies level adjustments to a temporary party store,
+     * checks for busy/fainted Pokémon, and configures the opposing battle BGM theme.
+     *
+     * @param actor              The player to validate.
+     * @param errors             The error accumulator.
+     * @param adjustLevel        Target level scaling, or {@code -1}.
+     */
+    private static void checkAiActor(AIBattleActor actor, ErroredBattleStart errors, BattleFormat format, int adjustLevel) {
+        LivingEntity entity = ((EntityBackedBattleActor<? extends LivingEntity>) actor).getEntity();
+        if (entity == null) return;
+
+        List<BattlePokemon> battleTeam = actor.getPokemonList();
+
+        if (adjustLevel > 0) {
+            for (BattlePokemon battlePokemon : battleTeam) {
+                battlePokemon.getEffectedPokemon().setLevel(adjustLevel);
+                battlePokemon.getEffectedPokemon().heal();
+            }
+        }
+
+        if (!battleTeam.isEmpty() && battleTeam.getFirst().getHealth() <= 0) {
+            errors.getParticipantErrors().get(actor).add(BattleStartError.Companion.insufficientPokemon(
+                entity,
+                format.getBattleType().getSlotsPerActor(),
+                actor.getPokemonList().size()
+            ));
+        }
+
+        if (actor.getPokemonList().stream().anyMatch(battlePokemon -> battlePokemon.getEntity() != null && battlePokemon.getEntity().isBusy())) {
+            errors.getParticipantErrors().get(actor).add(BattleStartError.Companion.targetIsBusy(actor.getName()));
+        }
     }
 
     /**
