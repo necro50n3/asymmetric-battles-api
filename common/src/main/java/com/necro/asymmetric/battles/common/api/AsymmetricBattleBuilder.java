@@ -45,7 +45,7 @@ public class AsymmetricBattleBuilder {
      * @see com.necro.asymmetric.battles.common.api.AsymmetricBattleFormats
      */
     public static BattleStartResult battle(BattleParticipant<PlayerBattleActor> p1, BattleParticipant<? extends BattleActor> p2, BattleFormat format) {
-        return battle(p1, p2, format, -1);
+        return battle(p1.toActor(), p2.toActor(), format);
     }
 
     /**
@@ -54,30 +54,15 @@ public class AsymmetricBattleBuilder {
      * @param p1          The initiating player participant.
      * @param p2          The opposing participant (Player, NPC, Wild Pokémon, etc.).
      * @param format      The battle format / ruleset to use (e.g. {@code GEN_9_SINGLES}, {@code GEN_9_QUADRUPLES}).
-     * @param adjustLevel The level to scale all player Pokémon to (e.g. 50), or {@code -1} for no adjustment.
      * @return A {@link BattleStartResult} containing the started battle or validation errors.
      * @see com.necro.asymmetric.battles.common.api.AsymmetricBattleFormats
      */
-    public static BattleStartResult battle(BattleParticipant<PlayerBattleActor> p1, BattleParticipant<? extends BattleActor> p2, BattleFormat format, int adjustLevel) {
-        return battle(p1.toActor(), p2.toActor(), format, adjustLevel);
-    }
-
-    /**
-     * Starts a standard battle between a player and an opposing participant.
-     *
-     * @param p1          The initiating player participant.
-     * @param p2          The opposing participant (Player, NPC, Wild Pokémon, etc.).
-     * @param format      The battle format / ruleset to use (e.g. {@code GEN_9_SINGLES}, {@code GEN_9_QUADRUPLES}).
-     * @param adjustLevel The level to scale all player Pokémon to (e.g. 50), or {@code -1} for no adjustment.
-     * @return A {@link BattleStartResult} containing the started battle or validation errors.
-     * @see com.necro.asymmetric.battles.common.api.AsymmetricBattleFormats
-     */
-    private static BattleStartResult battle(PlayerBattleActor p1, BattleActor p2, BattleFormat format, int adjustLevel) {
+    private static BattleStartResult battle(PlayerBattleActor p1, BattleActor p2, BattleFormat format) {
         List<PlayerPartyStore> battlePartyStores = new ArrayList<>();
         ErroredBattleStart errors = new ErroredBattleStart();
 
-        checkActor(p1, errors, format, getBattleTheme(p2), adjustLevel, battlePartyStores);
-        checkActor(p2, errors, format, getBattleTheme(p1), adjustLevel, battlePartyStores);
+        checkActor(p1, errors, format, getBattleTheme(p2), format.getAdjustLevel(), battlePartyStores);
+        checkActor(p2, errors, format, getBattleTheme(p1), format.getAdjustLevel(), battlePartyStores);
 
         if (errors.isEmpty()) {
             BattleSide side1 = new BattleSide(p1);
@@ -102,7 +87,7 @@ public class AsymmetricBattleBuilder {
      * @return A {@link BattleStartResult} containing the started battle or validation errors.
      */
     public static BattleStartResult multiBattle(BattleParticipant<? extends BattleActor> p1, BattleParticipant<? extends BattleActor> p2, BattleParticipant<? extends BattleActor> p3, BattleParticipant<? extends BattleActor> p4) {
-        return multiBattle(p1, p2, p3, p4, -1);
+        return multiBattle(p1, p2, p3, p4, BattleFormat.Companion.getGEN_9_MULTI());
     }
 
     /**
@@ -112,11 +97,11 @@ public class AsymmetricBattleBuilder {
      * @param p2          Side 2 Primary actor (Slot 2).
      * @param p3          Side 1 Ally actor (Slot 3).
      * @param p4          Side 2 Ally actor (Slot 4).
-     * @param adjustLevel The level to scale all player Pokémon to (e.g. 50), or {@code -1} for no adjustment.
+     * @param format      The Multi-Battle battle format.
      * @return A {@link BattleStartResult} containing the started battle or validation errors.
      */
-    public static BattleStartResult multiBattle(BattleParticipant<? extends BattleActor> p1, BattleParticipant<? extends BattleActor> p2, BattleParticipant<? extends BattleActor> p3, BattleParticipant<? extends BattleActor> p4, int adjustLevel) {
-        return multiBattle(p1.toActor(), p2.toActor(), p3.toActor(), p4.toActor(), adjustLevel);
+    public static BattleStartResult multiBattle(BattleParticipant<? extends BattleActor> p1, BattleParticipant<? extends BattleActor> p2, BattleParticipant<? extends BattleActor> p3, BattleParticipant<? extends BattleActor> p4, BattleFormat format) {
+        return multiBattle(p1.toActor(), p2.toActor(), p3.toActor(), p4.toActor(), format);
     }
 
     /**
@@ -130,7 +115,7 @@ public class AsymmetricBattleBuilder {
      * @return A {@link BattleStartResult} containing the started battle or validation errors.
      */
     public static BattleStartResult multiBattle(BattleParticipant<? extends BattleActor> p1, BattleParticipant<? extends BattleActor> p2) {
-        return multiBattle(p1, p2, -1);
+        return multiBattle(p1, p2, BattleFormat.Companion.getGEN_9_MULTI());
     }
 
     /**
@@ -138,11 +123,11 @@ public class AsymmetricBattleBuilder {
      *
      * @param p1 Side 1 Primary actor (Slot 1).
      * @param p2 Side 2 Primary actor (Slot 2).
-     * @param adjustLevel The level to scale all player Pokémon to (e.g. 50), or {@code -1} for no adjustment.
+     * @param format      The Multi-Battle battle format.
      * @return A {@link BattleStartResult} containing the started battle or validation errors.
      */
-    public static BattleStartResult multiBattle(BattleParticipant<? extends BattleActor> p1, BattleParticipant<? extends BattleActor> p2, int adjustLevel) {
-        return multiBattle(p1.toActor(), p2.toActor(), BattleParticipant.dummy().toActor(), BattleParticipant.dummy().toActor(), adjustLevel);
+    public static BattleStartResult multiBattle(BattleParticipant<? extends BattleActor> p1, BattleParticipant<? extends BattleActor> p2, BattleFormat format) {
+        return multiBattle(p1.toActor(), p2.toActor(), BattleParticipant.dummy().toActor(), BattleParticipant.dummy().toActor(), format);
     }
 
     /**
@@ -152,10 +137,10 @@ public class AsymmetricBattleBuilder {
      * @param p2          Side 2 Primary actor (Slot 2).
      * @param p3          Side 1 Ally actor (Slot 3).
      * @param p4          Side 2 Ally actor (Slot 4).
-     * @param adjustLevel The level to scale all player Pokémon to (e.g. 50), or {@code -1} for no adjustment.
+     * @param format      The Multi-Battle battle format.
      * @return A {@link BattleStartResult} containing the started battle or validation errors.
      */
-    private static BattleStartResult multiBattle(BattleActor p1, BattleActor p2, BattleActor p3, BattleActor p4, int adjustLevel) {
+    private static BattleStartResult multiBattle(BattleActor p1, BattleActor p2, BattleActor p3, BattleActor p4, BattleFormat format) {
         List<PlayerPartyStore> playerPartyStores = new ArrayList<>();
         ErroredBattleStart errors = new ErroredBattleStart();
 
@@ -165,17 +150,17 @@ public class AsymmetricBattleBuilder {
         else {
             ResourceLocation side1Theme = getBattleTheme(p1);
             ResourceLocation side2Theme = getBattleTheme(p2);
-            checkActor(p1, errors, BattleFormat.Companion.getGEN_9_MULTI(), side2Theme, adjustLevel, playerPartyStores);
-            checkActor(p2, errors, BattleFormat.Companion.getGEN_9_MULTI(), side1Theme, adjustLevel, playerPartyStores);
-            checkActor(p3, errors, BattleFormat.Companion.getGEN_9_MULTI(), side2Theme, adjustLevel, playerPartyStores);
-            checkActor(p4, errors, BattleFormat.Companion.getGEN_9_MULTI(), side1Theme, adjustLevel, playerPartyStores);
+            checkActor(p1, errors, BattleFormat.Companion.getGEN_9_MULTI(), side2Theme, format.getAdjustLevel(), playerPartyStores);
+            checkActor(p2, errors, BattleFormat.Companion.getGEN_9_MULTI(), side1Theme, format.getAdjustLevel(), playerPartyStores);
+            checkActor(p3, errors, BattleFormat.Companion.getGEN_9_MULTI(), side2Theme, format.getAdjustLevel(), playerPartyStores);
+            checkActor(p4, errors, BattleFormat.Companion.getGEN_9_MULTI(), side1Theme, format.getAdjustLevel(), playerPartyStores);
         }
 
         if (errors.isEmpty()) {
             BattleSide side1 = new BattleSide(p1, p3);
             BattleSide side2 = new BattleSide(p2, p4);
             PokemonLocatorUtils.rearrangeBattle(side1, side2);
-            return BattleRegistry.startBattle(BattleFormat.Companion.getGEN_9_MULTI(), side1, side2, true)
+            return BattleRegistry.startBattle(format, side1, side2, true)
                 .ifSuccessful(battle -> {
                     battle.getBattlePartyStores().addAll(playerPartyStores);
                     return Unit.INSTANCE;
