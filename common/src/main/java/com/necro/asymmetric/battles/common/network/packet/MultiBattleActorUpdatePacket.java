@@ -22,7 +22,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-public record MultiBattleActorUpdatePacket(int side, int slot, boolean isAlly, BattleInitializePacket.BattleActorDTO actor) implements CustomPacketPayload, ClientPacket {
+public record MultiBattleActorUpdatePacket(int side, int slot, boolean isAlly, BattleInitializePacket.BattleActorDTO actor) implements ClientPacket {
     public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(AsymmetricBattlesAPI.MODID, "multi_battle_actor_update");
     public static final Type<MultiBattleActorUpdatePacket> PACKET_TYPE = new Type<>(ID);
     public static final StreamCodec<RegistryFriendlyByteBuf, MultiBattleActorUpdatePacket> CODEC = StreamCodec.ofMember(MultiBattleActorUpdatePacket::write, MultiBattleActorUpdatePacket::read);

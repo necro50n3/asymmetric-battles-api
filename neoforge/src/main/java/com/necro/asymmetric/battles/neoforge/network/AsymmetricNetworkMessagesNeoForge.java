@@ -4,8 +4,8 @@ import com.necro.asymmetric.battles.common.AsymmetricBattlesAPI;
 import com.necro.asymmetric.battles.common.network.AsymmetricNetworkMessages;
 import com.necro.asymmetric.battles.common.network.ClientPacket;
 import com.necro.asymmetric.battles.common.network.ServerPacket;
-import com.necro.asymmetric.battles.common.network.packet.MultiBattleActorUpdatePacket;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -19,21 +19,31 @@ public class AsymmetricNetworkMessagesNeoForge {
     @SubscribeEvent
     public static void register(RegisterPayloadHandlersEvent event) {
         final PayloadRegistrar payloadRegistrar = event.registrar(AsymmetricBattlesAPI.MODID).versioned("1.0.0").optional();
-        payloadRegistrar.playToClient(MultiBattleActorUpdatePacket.PACKET_TYPE, MultiBattleActorUpdatePacket.CODEC, AsymmetricNetworkMessagesNeoForge::handle);
+        AsymmetricNetworkMessages.S2C_PACKETS.forEach(packet -> AsymmetricNetworkMessagesNeoForge.registerS2C(payloadRegistrar, packet));
+        AsymmetricNetworkMessages.C2S_PACKETS.forEach(packet -> AsymmetricNetworkMessagesNeoForge.registerC2S(payloadRegistrar, packet));
 
         init();
     }
 
+    private static <T extends ClientPacket> void registerS2C(PayloadRegistrar payloadRegistrar, AsymmetricNetworkMessages.PacketRegistration<T> packet) {
+        payloadRegistrar.playToClient(packet.type(), packet.codec(), AsymmetricNetworkMessagesNeoForge::handle);
+    }
+
+    private static <T extends ServerPacket> void registerC2S(PayloadRegistrar payloadRegistrar, AsymmetricNetworkMessages.PacketRegistration<T> packet) {
+        payloadRegistrar.playToServer(packet.type(), packet.codec(), AsymmetricNetworkMessagesNeoForge::handle);
+    }
+
     public static void init() {
-        AsymmetricNetworkMessages.BATTLE_ACTOR_UPDATE = (player, side, slot, isAlly, actor) ->
-            AsymmetricNetworkMessagesNeoForge.sendPacketToPlayer(player, new MultiBattleActorUpdatePacket(side, slot, isAlly, actor));
+        AsymmetricNetworkMessages.SEND_TO_SERVER = AsymmetricNetworkMessagesNeoForge::sendPacketToServer;
+        AsymmetricNetworkMessages.SEND_TO_ALL = AsymmetricNetworkMessagesNeoForge::sendPacketToAll;
+        AsymmetricNetworkMessages.SEND_TO_PLAYER = AsymmetricNetworkMessagesNeoForge::sendPacketToPlayer;
     }
 
     public static void sendPacketToServer(CustomPacketPayload packet) {
         PacketDistributor.sendToServer(packet);
     }
 
-    public static void sendPacketToAll(CustomPacketPayload packet) {
+    public static void sendPacketToAll(MinecraftServer server, CustomPacketPayload packet) {
         PacketDistributor.sendToAllPlayers(packet);
     }
 

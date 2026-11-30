@@ -3,7 +3,6 @@ package com.necro.asymmetric.battles.fabric.network;
 import com.necro.asymmetric.battles.common.network.AsymmetricNetworkMessages;
 import com.necro.asymmetric.battles.common.network.ClientPacket;
 import com.necro.asymmetric.battles.common.network.ServerPacket;
-import com.necro.asymmetric.battles.common.network.packet.MultiBattleActorUpdatePacket;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -13,18 +12,33 @@ import net.minecraft.server.level.ServerPlayer;
 
 public class AsymmetricNetworkMessagesFabric {
     public static void registerPayload() {
-        PayloadTypeRegistry.playS2C().register(MultiBattleActorUpdatePacket.PACKET_TYPE, MultiBattleActorUpdatePacket.CODEC);
+        AsymmetricNetworkMessages.S2C_PACKETS.forEach(AsymmetricNetworkMessagesFabric::registerS2C);
+        AsymmetricNetworkMessages.C2S_PACKETS.forEach(AsymmetricNetworkMessagesFabric::registerC2S);
 
         init();
     }
 
+    private static <T extends ClientPacket> void registerS2C(AsymmetricNetworkMessages.PacketRegistration<T> packet) {
+        PayloadTypeRegistry.playS2C().register(packet.type(), packet.codec());
+    }
+
+    private static <T extends ServerPacket> void registerC2S(AsymmetricNetworkMessages.PacketRegistration<T> packet) {
+        PayloadTypeRegistry.playC2S().register(packet.type(), packet.codec());
+        ServerPlayNetworking.registerGlobalReceiver(packet.type(), AsymmetricNetworkMessagesFabric::handle);
+    }
+
     public static void registerS2CPayload() {
-        ClientPlayNetworking.registerGlobalReceiver(MultiBattleActorUpdatePacket.PACKET_TYPE, AsymmetricNetworkMessagesFabric::handle);
+        AsymmetricNetworkMessages.S2C_PACKETS.forEach(AsymmetricNetworkMessagesFabric::registerClient);
+    }
+
+    private static <T extends ClientPacket> void registerClient(AsymmetricNetworkMessages.PacketRegistration<T> packet) {
+        ClientPlayNetworking.registerGlobalReceiver(packet.type(), AsymmetricNetworkMessagesFabric::handle);
     }
 
     public static void init() {
-        AsymmetricNetworkMessages.BATTLE_ACTOR_UPDATE = (player, side, slot, isAlly, actor) ->
-            AsymmetricNetworkMessagesFabric.sendPacketToPlayer(player, new MultiBattleActorUpdatePacket(side, slot, isAlly, actor));
+        AsymmetricNetworkMessages.SEND_TO_SERVER = AsymmetricNetworkMessagesFabric::sendPacketToServer;
+        AsymmetricNetworkMessages.SEND_TO_ALL = AsymmetricNetworkMessagesFabric::sendPacketToAll;
+        AsymmetricNetworkMessages.SEND_TO_PLAYER = AsymmetricNetworkMessagesFabric::sendPacketToPlayer;
     }
 
     public static void sendPacketToServer(CustomPacketPayload packet) {
