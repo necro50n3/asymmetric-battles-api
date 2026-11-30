@@ -7,6 +7,7 @@ import com.cobblemon.mod.common.api.pokemon.evolution.progress.EvolutionProgress
 import com.cobblemon.mod.common.api.spawning.CobblemonSpawnPools;
 import com.cobblemon.mod.common.api.spawning.SpawnCause;
 import com.cobblemon.mod.common.api.spawning.spawner.BasicSpawner;
+import com.cobblemon.mod.common.api.storage.party.PlayerPartyStore;
 import com.cobblemon.mod.common.battles.*;
 import com.cobblemon.mod.common.battles.actor.PlayerBattleActor;
 import com.cobblemon.mod.common.battles.pokemon.BattlePokemon;
@@ -19,14 +20,12 @@ import com.necro.asymmetric.battles.common.api.spawning.BattleSpawnablePosition;
 import com.necro.asymmetric.battles.common.network.AsymmetricNetworkMessages;
 import com.necro.asymmetric.battles.common.registry.SpawnPoolTypeRegistry;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
+import java.util.*;
 import java.util.function.Supplier;
 
 /**
@@ -59,7 +58,7 @@ public class AsymmetricAPI {
      *                 </li>
      *               </ul>
      *
-     * @see AsymmetricBattleBuilder#multiBattle(BattleParticipant, BattleParticipant, BattleParticipant, BattleParticipant, int)
+     * @see AsymmetricBattleBuilder#multiBattle(BattleParticipant, BattleParticipant, BattleParticipant, BattleParticipant, BattleFormat)
      */
     public static void setMultiBattleActor(BattleActor actor, PokemonBattle battle, int slot) {
         String battleType = battle.getFormat().getBattleType().getName();
@@ -121,6 +120,18 @@ public class AsymmetricAPI {
     private static void setBattleActor(BattleActor actor, PokemonBattle battle, int side, int index) {
         if (battle.getEnded()) return;
 
+        PlayerPartyStore playerStore = null;
+
+        if (battle.getFormat().getAdjustLevel() > 0) {
+            if (actor instanceof PlayerBattleActor player) playerStore = new PlayerPartyStore(player.getUuid());
+            for (int i = 0; i < actor.getPokemonList().size(); i++) {
+                BattlePokemon battlePokemon = actor.getPokemonList().get(i);
+                battlePokemon.getEffectedPokemon().setLevel(battle.getFormat().getAdjustLevel());
+                battlePokemon.getEffectedPokemon().heal();
+                if (playerStore != null) playerStore.set(i, battlePokemon.getEffectedPokemon());
+            }
+        }
+
         BattleSide battleSide = side == 1 ? battle.getSide1() : battle.getSide2();
         battleSide.getActors()[index] = actor;
         int slot = showdownId(side, index);
@@ -138,6 +149,11 @@ public class AsymmetricAPI {
                 .stream().filter(LastBattleCriticalHitsEvolutionProgress.class::isInstance)
                 .forEach(EvolutionProgress::reset);
         });
+        if (actor instanceof PlayerBattleActor playerActor) {
+            BattleActor foeActor = Arrays.stream(battleSide.getOppositeSide().getActors()).filter(a -> !(a instanceof DummyBattleActor)).findFirst().orElse(null);
+            ResourceLocation theme = foeActor != null ? AsymmetricBattleBuilder.getBattleTheme(foeActor) : null;
+            if (theme != null) playerActor.setBattleTheme(theme);
+        }
 
         List<String> messages = new ArrayList<>();
         messages.add(String.format(
@@ -152,6 +168,7 @@ public class AsymmetricAPI {
             if (!(iterActor instanceof PlayerBattleActor player)) continue;
             AsymmetricNetworkMessages.BATTLE_ACTOR_UPDATE.accept(player.getEntity(), side, index, player.getSide() == battleSide, actor);
         }
+        if (playerStore != null) battle.getBattlePartyStores().add(playerStore);
     }
 
     private static int showdownId(int side, int index) {

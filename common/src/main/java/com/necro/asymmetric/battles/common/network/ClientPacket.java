@@ -1,5 +1,7 @@
 package com.necro.asymmetric.battles.common.network;
 
-public interface ClientPacket {
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+
+public interface ClientPacket extends CustomPacketPayload {
     void handle();
 }

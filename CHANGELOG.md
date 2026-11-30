@@ -1,1 +1,2 @@
 - Fixed issue with starting battles with NPCs.
+- Other minor miscellaneous bug fixes.

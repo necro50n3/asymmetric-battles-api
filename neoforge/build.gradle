@@ -44,6 +44,7 @@ dependencies {
 
     modRuntimeOnly "dev.architectury:architectury-neoforge:13.0.8"
     modImplementation "curse.maven:radical-cobblemon-trainers-api-1152792:8876921"
+    modCompileOnly "curse.maven:radical-cobblemon-trainers-1009534:8951132"
 
     modRuntimeOnly "io.wispforest:accessories-neoforge:1.1.0-beta.52+1.21.1"
     forgeRuntimeLibrary("blue.endless:jankson:1.2.2")

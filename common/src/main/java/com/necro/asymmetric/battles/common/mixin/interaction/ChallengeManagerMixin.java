@@ -59,16 +59,16 @@ public class ChallengeManagerMixin {
         List<ServerPlayer> side2 = request.getSenderTeam().getTeamPlayers();
         if (side1.isEmpty() || side2.isEmpty() || (side1.size() == 2 && side2.size() == 2)) return;
 
-        BattleParticipant<?> p1 = BattleParticipant.player(side1.getFirst(), PlayerExtensionsKt.party(side1.getFirst()).toGappyList().stream().filter(Objects::nonNull).findFirst().orElseThrow().getUuid());
-        BattleParticipant<?> p2 = BattleParticipant.player(side2.getFirst(), PlayerExtensionsKt.party(side2.getFirst()).toGappyList().stream().filter(Objects::nonNull).findFirst().orElseThrow().getUuid());
+        BattleParticipant<?> p1 = BattleParticipant.player(side1.getFirst(), PlayerExtensionsKt.party(side1.getFirst()).toGappyList().stream().filter(Objects::nonNull).findFirst().orElseThrow().getUuid(), request.getBattleFormat().getAdjustLevel());
+        BattleParticipant<?> p2 = BattleParticipant.player(side2.getFirst(), PlayerExtensionsKt.party(side2.getFirst()).toGappyList().stream().filter(Objects::nonNull).findFirst().orElseThrow().getUuid(), request.getBattleFormat().getAdjustLevel());
         BattleParticipant<?> p3 = side1.size() == 2
-            ? BattleParticipant.player(side1.get(1), PlayerExtensionsKt.party(side1.get(1)).toGappyList().stream().filter(Objects::nonNull).findFirst().orElseThrow().getUuid())
+            ? BattleParticipant.player(side1.get(1), PlayerExtensionsKt.party(side1.get(1)).toGappyList().stream().filter(Objects::nonNull).findFirst().orElseThrow().getUuid(), request.getBattleFormat().getAdjustLevel())
             : BattleParticipant.dummy();
         BattleParticipant<?> p4 = side2.size() == 2
-            ? BattleParticipant.player(side2.get(1), PlayerExtensionsKt.party(side2.get(1)).toGappyList().stream().filter(Objects::nonNull).findFirst().orElseThrow().getUuid())
+            ? BattleParticipant.player(side2.get(1), PlayerExtensionsKt.party(side2.get(1)).toGappyList().stream().filter(Objects::nonNull).findFirst().orElseThrow().getUuid(), request.getBattleFormat().getAdjustLevel())
             : BattleParticipant.dummy();
 
-        AsymmetricBattleBuilder.multiBattle(p1, p2, p3, p4).ifErrored(error -> {
+        AsymmetricBattleBuilder.multiBattle(p1, p2, p3, p4, request.getBattleFormat()).ifErrored(error -> {
             error.sendTo(side1, component -> component);
             error.sendTo(side2, component -> component);
             return Unit.INSTANCE;
