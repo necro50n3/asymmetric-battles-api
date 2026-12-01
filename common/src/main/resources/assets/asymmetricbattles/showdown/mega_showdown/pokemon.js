@@ -286,9 +286,11 @@ class Pokemon {
     return this.baseMoveSlots.map((moveSlot) => moveSlot.id);
   }
   getSlot() {
-    const positionOffset = Math.floor(this.side.n / 2) * this.side.active.length;
-    // ABA: Ensures that the position letter is always a valid letter for raids
-    const positionLetter = "abcdef".charAt(Math.max(0, this.position) + positionOffset);
+    // ABA: Offsets pnx based on actual slots not active pokemon count
+    const slotsPerPlayer = this.battle.activePerHalf / this.battle.format.playerCount * 2;
+    const positionOffset = Math.floor(this.side.n / 2) * slotsPerPlayer;
+    // ABA: Ensures that the position letter is always a valid letter
+    const positionLetter = "abcdefghijklmnopqrstuvwxyz".charAt(Math.max(0, this.position) + positionOffset);
     return this.side.id + positionLetter;
   }
   toString() {

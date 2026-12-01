@@ -46,7 +46,7 @@ public record BattleJoinPacket(int targetedEntityId, UUID selectedPokemonId, Bat
         if (!(entity instanceof ServerPlayer target)) return;
 
         PokemonBattle battle =  BattleRegistry.getBattleByParticipatingPlayer(target);
-        if (battle == null || !battle.isPvW() || !AsymmetricUtils.isFormat(battle, "multi")) return;
+        if (battle == null || !battle.isPvW() || !AsymmetricUtils.isFormat(battle, "multi", "horde")) return;
 
         Pokemon leadingPokemon = PlayerExtensionsKt.party(player).get(this.selectedPokemonId);
         if (leadingPokemon == null) return;

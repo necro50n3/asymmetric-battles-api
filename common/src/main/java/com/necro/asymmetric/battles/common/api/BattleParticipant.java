@@ -129,6 +129,30 @@ public interface BattleParticipant<T extends BattleActor> {
      * Will automatically convert the Pokémon to a {@link MultiAttackPokemonBattleActor} if valid.
      *
      * @param pokemonEntity The wild Pokémon entity.
+     * @param fleeDistance  The distance at which the Pokémon will flee.
+     * @return A participant supplying a {@link PokemonBattleActor}.
+     */
+    static BattleParticipant<PokemonBattleActor> wild(PokemonEntity pokemonEntity, float fleeDistance) {
+        return wild(pokemonEntity.getPokemon(), fleeDistance, new RandomBattleAI());
+    }
+
+    /**
+     * Creates a wild {@link PokemonBattleActor} participant from a Pokémon instance.
+     * Will automatically convert the Pokémon to a {@link MultiAttackPokemonBattleActor} if valid.
+     *
+     * @param pokemon       The Pokémon instance.
+     * @param fleeDistance  The distance at which the Pokémon will flee.
+     * @return A participant supplying a {@link PokemonBattleActor}.
+     */
+    static BattleParticipant<PokemonBattleActor> wild(Pokemon pokemon, float fleeDistance) {
+        return wild(pokemon, fleeDistance, new RandomBattleAI());
+    }
+
+    /**
+     * Creates a wild {@link PokemonBattleActor} participant from an in-world Pokémon entity.
+     * Will automatically convert the Pokémon to a {@link MultiAttackPokemonBattleActor} if valid.
+     *
+     * @param pokemonEntity The wild Pokémon entity.
      * @param battleAI      The AI controller determining move selections.
      * @return A participant supplying a {@link PokemonBattleActor}.
      */

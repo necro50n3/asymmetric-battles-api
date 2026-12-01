@@ -113,13 +113,13 @@ class Battle {
     this.field = new import_field.Field(this);
     this.sides = Array(format.playerCount).fill(null);
     // ABA: Modify variable for new game types
-    if (this.gameType === "raid_sextuples") this.activePerHalf = 12;
+    if (this.gameType === "raid_sextuples" || this.gameType === "horde") this.activePerHalf = 12;
     else if (this.gameType === "raid_pentuples") this.activePerHalf = 10;
     else if (this.gameType === "raid_quadruples") this.activePerHalf = 8;
     else if (this.gameType === "raid_triples") this.activePerHalf = 6;
     else if (this.gameType === "raid_doubles") this.activePerHalf = 4;
     else if (this.gameType === "raid_singles") this.activePerHalf = 2;
-    else if (this.gameType === "sextuples" || this.gameType === "horde") this.activePerHalf = 6;
+    else if (this.gameType === "sextuples") this.activePerHalf = 6;
     else if (this.gameType === "pentuples") this.activePerHalf = 5;
     else if (this.gameType === "quadruples" || this.gameType === "raid") this.activePerHalf = 4;
     else if (this.gameType === "triples") this.activePerHalf = 3;
@@ -1551,7 +1551,7 @@ class Battle {
     const format = this.format;
     this.started = true;
     // ABA: Add support for custom raid multi battle formats
-    if (this.gameType === "multi" || this.gameType.startsWith("raid_")) {
+    if (this.gameType === "multi" || this.gameType.startsWith("raid_") || this.gameType === "horde") {
       this.sides[1].foe = this.sides[2];
       this.sides[0].foe = this.sides[3];
       this.sides[2].foe = this.sides[1];
@@ -2257,7 +2257,7 @@ class Battle {
     const team3PokemonLeft = this.gameType === "freeforall" && this.sides[2].pokemonLeft;
     const team4PokemonLeft = this.gameType === "freeforall" && this.sides[3].pokemonLeft;
     // ABA: Add support for custom raid multi battle formats
-    if (this.gameType === "multi" || this.gameType.startsWith("raid_")) {
+    if (this.gameType === "multi" || this.gameType.startsWith("raid_") || this.gameType === "horde") {
       team1PokemonLeft += this.sides[2].pokemonLeft;
       team2PokemonLeft += this.sides[3].pokemonLeft;
     }

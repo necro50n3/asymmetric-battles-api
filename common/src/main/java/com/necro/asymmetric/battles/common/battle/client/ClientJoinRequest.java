@@ -1,6 +1,5 @@
 package com.necro.asymmetric.battles.common.battle.client;
 
-import com.cobblemon.mod.common.battles.BattleFormat;
 import com.cobblemon.mod.common.client.requests.ClientPlayerActionRequest;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
@@ -13,14 +12,12 @@ public class ClientJoinRequest extends ClientPlayerActionRequest {
     private final UUID requestID;
     private final UUID senderID;
     private final int expiryTime;
-    private final BattleFormat format;
 
-    public ClientJoinRequest(UUID requestID, UUID senderID, int expiryTime, BattleFormat format) {
+    public ClientJoinRequest(UUID requestID, UUID senderID, int expiryTime) {
         super(expiryTime);
         this.requestID = requestID;
         this.senderID = senderID;
         this.expiryTime = expiryTime;
-        this.format = format;
     }
 
     @Override
@@ -36,10 +33,6 @@ public class ClientJoinRequest extends ClientPlayerActionRequest {
     @Override
     public int getExpiryTime() {
         return this.expiryTime;
-    }
-
-    public BattleFormat format() {
-        return this.format;
     }
 
     @Override

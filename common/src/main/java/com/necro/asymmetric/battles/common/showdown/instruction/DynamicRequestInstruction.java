@@ -31,7 +31,7 @@ public record DynamicRequestInstruction(BattleMessage message) implements Interp
         }
         if (actor instanceof PlayerBattleActor playerActor && playerActor.getEntity() != null) {
             ServerPlayer player = playerActor.getEntity();
-            new BattleInitializePacket(battle, battle.getSide1()).sendToPlayer(player);
+            new BattleInitializePacket(battle, playerActor.getSide()).sendToPlayer(player);
             new BattleSetTeamPokemonPacket(actor.getPokemonList().stream().map(BattlePokemon::getEffectedPokemon).toList()).sendToPlayer(player);
 
             battle.dispatchGo(() -> {

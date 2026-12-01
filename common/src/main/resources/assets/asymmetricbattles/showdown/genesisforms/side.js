@@ -122,7 +122,7 @@ class Side {
         this.active = Array(Math.min(this.pokemonLeft, 6)).fill(null);
         break;
       case "horde":
-        if (this.n == 0) this.active = [null];
+        if (this.n === 0 || this.n === 2) this.active = Array(Math.min(this.pokemonLeft, 1)).fill(null);
         else this.active = Array(Math.min(this.pokemonLeft, 6)).fill(null);
         break;
       default:
@@ -245,7 +245,7 @@ class Side {
         .concat(this.battle.sides[this.n % 2 + 2].active)
         .concat(this.battle.sides[this.n % 2 + 4].active)
         .concat(this.battle.sides[this.n % 2 + 6].active);
-    if (this.battle.gameType !== "multi" && !this.battle.gameType.startsWith("raid_")) return this.active;
+    if (this.battle.gameType !== "multi" && !this.battle.gameType.startsWith("raid_") && !this.battle.gameType === "horde") return this.active;
     return this.battle.sides[this.n % 2].active.concat(this.battle.sides[this.n % 2 + 2].active);
   }
   hasAlly(pokemon) {
@@ -889,12 +889,12 @@ ${sideUpdate}`);
           let targetLoc;
           let event = "";
           while (true) {
-            // ABA: Increase regex range to 8.
-            if (/\s(?:-|\+)?[1-8]$/.test(data) && (0, import_dex.toID)(data) !== "conversion2") {
-              if (targetLoc !== void 0)
-                return error();
-              targetLoc = parseInt(data.slice(-2));
-              data = data.slice(0, -2).trim();
+            // ABA: Increase regex range to 12.
+            const match = data.match(/\s([+-]?(?:[1-9]|1[0-2]))$/);
+            if (match && (0, import_dex.toID)(data) !== "conversion2") {
+              if (targetLoc !== void 0) return error();
+              targetLoc = parseInt(match[1]);
+              data = data.slice(0, match.index).trim();
             } else if (isExtra) {
               // ABA: Extra moves cannot trigger gimmicks
               break;

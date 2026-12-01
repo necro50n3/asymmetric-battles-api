@@ -72,4 +72,19 @@ public class AsymmetricUtils {
     public static boolean isFormat(PokemonBattle battle, String... formats) {
         return isFormat(battle.getFormat(), formats);
     }
+
+    public static boolean formatStartsWith(BattleType battleType, String... prefixes) {
+        for (String prefix : prefixes) {
+            if (battleType.getName().startsWith(prefix)) return true;
+        }
+        return false;
+    }
+
+    public static boolean formatStartsWith(BattleFormat format, String... prefixes) {
+        return formatStartsWith(format.getBattleType(), prefixes);
+    }
+
+    public static boolean formatStartsWith(PokemonBattle battle, String... prefixes) {
+        return formatStartsWith(battle.getFormat(), prefixes);
+    }
 }

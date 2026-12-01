@@ -2,6 +2,7 @@ package com.necro.asymmetric.battles.common.battle.multi;
 
 import com.cobblemon.mod.common.Cobblemon;
 import com.cobblemon.mod.common.api.battles.model.PokemonBattle;
+import com.cobblemon.mod.common.api.battles.model.actor.BattleActor;
 import com.cobblemon.mod.common.api.interaction.RequestManager;
 import com.cobblemon.mod.common.api.net.NetworkPacket;
 import com.cobblemon.mod.common.battles.BattleRegistry;
@@ -34,7 +35,7 @@ public class JoinManager extends RequestManager<MultiBattleJoinRequest> {
 
     @Override
     protected @NotNull NetworkPacket<?> notificationPacket(@NotNull MultiBattleJoinRequest request) {
-        return new BattleJoinNotificationPacket(request.getRequestID(), request.getSenderID(), request.getExpiryTime(), request.getBattleFormat());
+        return new BattleJoinNotificationPacket(request.getRequestID(), request.getSenderID(), request.getExpiryTime());
     }
 
     @Override
@@ -53,7 +54,11 @@ public class JoinManager extends RequestManager<MultiBattleJoinRequest> {
     public void onAccept(MultiBattleJoinRequest request) {
         PokemonBattle battle = BattleRegistry.getBattleByParticipatingPlayer(request.getReceiver());
         if (battle == null) return;
-        int slot = battle.getActor(request.getReceiver()) == battle.getSide1().getActors()[0] ? 3 : 1;
+        BattleActor playerActor = battle.getActor(request.getReceiver());
+        if (playerActor == null) return;
+        int slot;
+        if (playerActor.getSide() == battle.getSide1()) slot = playerActor == battle.getSide1().getActors()[0] ? 3 : 1;
+        else slot = playerActor == battle.getSide2().getActors()[0] ? 4 : 2;
         AsymmetricAPI.setMultiBattleActor(BattleParticipant.player(request.getSender(), this.selectedLead.get(request.getSenderID()), battle.getFormat().getAdjustLevel()).toActor(), battle, slot);
     }
 

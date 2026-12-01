@@ -150,10 +150,10 @@ public class AsymmetricBattleBuilder {
         else {
             ResourceLocation side1Theme = getBattleTheme(p1);
             ResourceLocation side2Theme = getBattleTheme(p2);
-            checkActor(p1, errors, BattleFormat.Companion.getGEN_9_MULTI(), side2Theme, format.getAdjustLevel(), playerPartyStores);
-            checkActor(p2, errors, BattleFormat.Companion.getGEN_9_MULTI(), side1Theme, format.getAdjustLevel(), playerPartyStores);
-            checkActor(p3, errors, BattleFormat.Companion.getGEN_9_MULTI(), side2Theme, format.getAdjustLevel(), playerPartyStores);
-            checkActor(p4, errors, BattleFormat.Companion.getGEN_9_MULTI(), side1Theme, format.getAdjustLevel(), playerPartyStores);
+            checkActor(p1, errors, format, side2Theme, format.getAdjustLevel(), playerPartyStores);
+            checkActor(p2, errors, format, side1Theme, format.getAdjustLevel(), playerPartyStores);
+            checkActor(p3, errors, format, side2Theme, format.getAdjustLevel(), playerPartyStores);
+            checkActor(p4, errors, format, side1Theme, format.getAdjustLevel(), playerPartyStores);
         }
 
         if (errors.isEmpty()) {
@@ -194,8 +194,8 @@ public class AsymmetricBattleBuilder {
         checkActor(p1, errors, battleFormat, getBattleTheme(p2), -1, List.of());
 
         if (errors.isEmpty()) {
-            BattleSide side1 = new BattleSide(p1);
-            BattleSide side2 = new BattleSide(p2);
+            BattleSide side1 = new BattleSide(p1, BattleParticipant.dummy().toActor());
+            BattleSide side2 = new BattleSide(p2, BattleParticipant.dummy().toActor());
             PokemonLocatorUtils.rearrangeBattle(side1, side2);
             return BattleRegistry.startBattle(battleFormat, side1, side2, true);
         }

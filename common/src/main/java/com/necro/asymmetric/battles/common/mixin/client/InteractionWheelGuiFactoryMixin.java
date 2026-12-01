@@ -26,25 +26,43 @@ import static com.cobblemon.mod.common.util.MiscUtilsKt.cobblemonResource;
 public class InteractionWheelGuiFactoryMixin {
     @Inject(method = "createPlayerInteractGui", at = @At("RETURN"), remap = false)
     private static void removeTradeOptionInBattle(PlayerInteractOptionsPacket optionsPacket, CallbackInfoReturnable<InteractWheelGUI> cir, @Local(name = "options") Multimap<Orientation, InteractWheelOption> options) {
-        InteractWheelOption joinOption = new InteractWheelOption(
-            cobblemonResource("textures/gui/interact/interact_wheel_icon_battle.png"),
-            cobblemonResource("textures/gui/interact/interact_wheel_icon_exclamation.png"),
-            true,
-            "asymmetricbattles.ui.interact.join",
-            () -> null,
-            () -> {
-                if (ClientJoinRequests.JOIN_REQUESTS.isEmpty()) AsymmetricNetworkMessages.BATTLE_JOIN.accept(optionsPacket.getNumericTargetId(), optionsPacket.getSelectedPokemonId(), BattleFormat.Companion.getGEN_9_MULTI());
-                ClientJoinRequest request = ClientJoinRequests.getRequestFrom(optionsPacket.getTargetId());
-                if (request != null) AsymmetricNetworkMessages.BATTLE_JOIN_RESPONSE.accept(optionsPacket.getNumericTargetId(), request.getRequestID(), optionsPacket.getSelectedPokemonId(), true);
-                Minecraft.getInstance().setScreen(null);
-                return Unit.INSTANCE;
-            }
-        );
+        ClientJoinRequest request = ClientJoinRequests.getRequestFrom(optionsPacket.getTargetId());
 
         if (optionsPacket.getOptions().get(AsymmetricOptions.JOIN_BATTLE) == PlayerInteractOptionsPacket.OptionStatus.AVAILABLE) {
+            InteractWheelOption joinOption = new InteractWheelOption(
+                cobblemonResource("textures/gui/interact/interact_wheel_icon_battle.png"),
+                null,
+                true,
+                "asymmetricbattles.ui.interact.join",
+                () -> null,
+                () -> {
+                    AsymmetricNetworkMessages.BATTLE_JOIN.accept(optionsPacket.getNumericTargetId(), optionsPacket.getSelectedPokemonId(), BattleFormat.Companion.getGEN_9_MULTI());
+                    Minecraft.getInstance().setScreen(null);
+                    return Unit.INSTANCE;
+                }
+            );
+
             options.removeAll(Orientation.NORTHEAST);
             options.put(Orientation.NORTHEAST, joinOption);
         }
-        else if (CobblemonClient.INSTANCE.getBattle() != null) options.removeAll(Orientation.NORTHEAST);
+        else if (CobblemonClient.INSTANCE.getBattle() != null && request != null) {
+            InteractWheelOption accept = new InteractWheelOption(
+                cobblemonResource("textures/gui/interact/interact_wheel_icon_battle.png"),
+                cobblemonResource("textures/gui/interact/interact_wheel_icon_exclamation.png"),
+                true,
+                "asymmetricbattles.ui.interact.join",
+                () -> null,
+                () -> {
+                    AsymmetricNetworkMessages.BATTLE_JOIN_RESPONSE.accept(optionsPacket.getNumericTargetId(), request.getRequestID(), optionsPacket.getSelectedPokemonId(), true);
+                    ClientJoinRequests.JOIN_REQUESTS.remove(optionsPacket.getTargetId());
+                    Minecraft.getInstance().setScreen(null);
+                    return Unit.INSTANCE;
+                }
+            );
+
+            options.removeAll(Orientation.NORTHEAST);
+            options.removeAll(Orientation.NORTH);
+            options.put(Orientation.NORTH, accept);
+        }
     }
 }

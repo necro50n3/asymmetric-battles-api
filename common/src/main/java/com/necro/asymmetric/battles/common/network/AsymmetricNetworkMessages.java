@@ -36,8 +36,8 @@ public class AsymmetricNetworkMessages {
     public static final QuintConsumer<ServerPlayer, Integer, Integer, Boolean, BattleActor> BATTLE_ACTOR_UPDATE = (player, side, slot, isAlly, actor) ->
         SEND_TO_PLAYER.accept(player, new MultiBattleActorUpdatePacket(side, slot, isAlly, actor));
     public static final BiConsumer<ServerPlayer, UUID> BATTLE_JOIN_EXPIRED = (player, requestId) -> SEND_TO_PLAYER.accept(player, new BattleJoinExpiredPacket(requestId));
-    public static final QuintConsumer<ServerPlayer, UUID, UUID, Integer, BattleFormat> BATTLE_JOIN_NOTIFICATION = (player, requestId, senderId, expiryTime, format) ->
-        SEND_TO_PLAYER.accept(player, new BattleJoinNotificationPacket(requestId, senderId, expiryTime, format));
+    public static final QuadConsumer<ServerPlayer, UUID, UUID, Integer> BATTLE_JOIN_NOTIFICATION = (player, requestId, senderId, expiryTime) ->
+        SEND_TO_PLAYER.accept(player, new BattleJoinNotificationPacket(requestId, senderId, expiryTime));
 
     // C2S
     public static final TriConsumer<Integer, UUID, BattleFormat> BATTLE_JOIN = (targetId, selectedPokemonId, format) -> SEND_TO_SERVER.accept(new BattleJoinPacket(targetId, selectedPokemonId, format));

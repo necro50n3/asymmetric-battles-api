@@ -19,8 +19,10 @@ import com.necro.asymmetric.battles.common.api.spawning.BattleSpawnPool;
 import com.necro.asymmetric.battles.common.api.spawning.BattleSpawnablePosition;
 import com.necro.asymmetric.battles.common.network.AsymmetricNetworkMessages;
 import com.necro.asymmetric.battles.common.registry.SpawnPoolTypeRegistry;
+import com.necro.asymmetric.battles.common.util.AsymmetricUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.Nullable;
@@ -61,8 +63,7 @@ public class AsymmetricAPI {
      * @see AsymmetricBattleBuilder#multiBattle(BattleParticipant, BattleParticipant, BattleParticipant, BattleParticipant, BattleFormat)
      */
     public static void setMultiBattleActor(BattleActor actor, PokemonBattle battle, int slot) {
-        String battleType = battle.getFormat().getBattleType().getName();
-        if (!battleType.equalsIgnoreCase("multi") && !battleType.toLowerCase(Locale.ROOT).startsWith("raid_")) return;
+        if (!AsymmetricUtils.formatStartsWith(battle, "multi", "raid_", "horde")) return;
         int side = slot == 1 || slot == 3 ? 1 : 2;
         int index = slot == 1 || slot == 2 ? 0 : 1;
         setBattleActor(actor, battle, side, index);
@@ -169,6 +170,15 @@ public class AsymmetricAPI {
             AsymmetricNetworkMessages.BATTLE_ACTOR_UPDATE.accept(player.getEntity(), side, index, player.getSide() == battleSide, actor);
         }
         if (playerStore != null) battle.getBattlePartyStores().add(playerStore);
+
+        if (!battle.getPlayers().isEmpty()) {
+            MinecraftServer server = battle.getPlayers().getFirst().getServer();
+            if (server == null) return;
+            for (UUID spectatorId : battle.getSpectators()) {
+                ServerPlayer spectator = server.getPlayerList().getPlayer(spectatorId);
+                if (spectator != null) AsymmetricNetworkMessages.BATTLE_ACTOR_UPDATE.accept(spectator, side, index, false, actor);
+            }
+        }
     }
 
     private static int showdownId(int side, int index) {
