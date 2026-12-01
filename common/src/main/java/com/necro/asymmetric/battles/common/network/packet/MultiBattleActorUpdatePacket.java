@@ -84,6 +84,7 @@ public record MultiBattleActorUpdatePacket(int side, int slot, boolean isAlly, B
         return new MultiBattleActorUpdatePacket(side, slot, isAlly, actor);
     }
 
+    @Override
     public void handle() {
         ClientBattle battle = CobblemonClient.INSTANCE.getBattle();
         if (battle == null || Minecraft.getInstance().player == null) return;

@@ -1,7 +1,9 @@
 package com.necro.asymmetric.battles.common.mixin.interaction;
 
 import com.cobblemon.mod.common.api.battles.model.PokemonBattle;
+import com.cobblemon.mod.common.api.battles.model.actor.BattleActor;
 import com.cobblemon.mod.common.battles.BattleRegistry;
+import com.cobblemon.mod.common.battles.actor.PlayerBattleActor;
 import com.cobblemon.mod.common.net.messages.client.PlayerInteractOptionsPacket.Options;
 import com.cobblemon.mod.common.net.messages.client.PlayerInteractOptionsPacket.OptionStatus;
 import com.cobblemon.mod.common.net.messages.server.RequestPlayerInteractionsPacket;
@@ -10,11 +12,16 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.necro.asymmetric.battles.common.AsymmetricBattlesAPI;
+import com.necro.asymmetric.battles.common.api.actor.DummyBattleActor;
 import com.necro.asymmetric.battles.common.battle.AsymmetricOptions;
+import com.necro.asymmetric.battles.common.battle.multi.JoinManager;
+import com.necro.asymmetric.battles.common.battle.multi.MultiBattleJoinRequest;
+import com.necro.asymmetric.battles.common.util.AsymmetricUtils;
 import net.minecraft.server.level.ServerPlayer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
+import java.util.Arrays;
 import java.util.EnumMap;
 
 @Mixin(RequestInteractionsHandler.class)
@@ -42,8 +49,16 @@ public class RequestInteractionsHandlerMixin {
 //            }
         }
 
+        if (!AsymmetricBattlesAPI.CONFIG.ENABLE_BATTLE_JOIN) return original.call(instance);
+        MultiBattleJoinRequest request = JoinManager.INSTANCE.getOutboundRequest(packet.getTargetId());
+        if (request != null) instance.put(AsymmetricOptions.JOIN_BATTLE, OptionStatus.AVAILABLE);
+
         PokemonBattle battle = BattleRegistry.getBattleByParticipatingPlayerId(packet.getTargetId());
-        if (AsymmetricBattlesAPI.CONFIG.ENABLE_BATTLE_JOIN && battle != null && battle.isPvW() && battle.getFormat().getBattleType().getName().equals("multi")) {
+        if (battle == null || !battle.isPvW() || !AsymmetricUtils.isFormat(battle, "multi")) return original.call(instance);
+
+        BattleActor actor = battle.getActor(packet.getTargetId());
+        if (!(actor instanceof PlayerBattleActor target)) return original.call(instance);
+        if (Arrays.stream(target.getSide().getActors()).anyMatch(DummyBattleActor.class::isInstance)) {
             instance.put(AsymmetricOptions.JOIN_BATTLE, OptionStatus.AVAILABLE);
         }
 

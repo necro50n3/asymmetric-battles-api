@@ -8,22 +8,24 @@ import com.necro.asymmetric.battles.common.api.AsymmetricBattleFormats;
 
 public class AsymmetricUtils {
     public static boolean isAsymmetricBattle(BattleType battleType) {
-        if (battleType.getName().equalsIgnoreCase(AsymmetricBattleFormats.QUADRUPLES.getName())) return true;
-        else if (battleType.getName().equalsIgnoreCase(AsymmetricBattleFormats.PENTUPLES.getName())) return true;
-        else if (battleType.getName().equalsIgnoreCase(AsymmetricBattleFormats.SEXTUPLES.getName())) return true;
-        else if (battleType.getName().equalsIgnoreCase(AsymmetricBattleFormats.HORDE.getName())) return true;
-        else if (battleType.getName().equalsIgnoreCase(AsymmetricBattleFormats.RAID.getName())) return true;
-        else if (battleType.getName().equalsIgnoreCase(AsymmetricBattleFormats.RAID_SINGLES.getName())) return true;
-        else if (battleType.getName().equalsIgnoreCase(AsymmetricBattleFormats.RAID_DOUBLES.getName())) return true;
-        else if (battleType.getName().equalsIgnoreCase(AsymmetricBattleFormats.RAID_TRIPLES.getName())) return true;
-        else if (battleType.getName().equalsIgnoreCase(AsymmetricBattleFormats.RAID_QUADRUPLES.getName())) return true;
-        else if (battleType.getName().equalsIgnoreCase(AsymmetricBattleFormats.RAID_PENTUPLES.getName())) return true;
-        else if (battleType.getName().equalsIgnoreCase(AsymmetricBattleFormats.RAID_SEXTUPLES.getName())) return true;
-        else return false;
+        return isFormat(
+            battleType,
+            AsymmetricBattleFormats.QUADRUPLES.getName(),
+            AsymmetricBattleFormats.PENTUPLES.getName(),
+            AsymmetricBattleFormats.SEXTUPLES.getName(),
+            AsymmetricBattleFormats.HORDE.getName(),
+            AsymmetricBattleFormats.RAID.getName(),
+            AsymmetricBattleFormats.RAID_SINGLES.getName(),
+            AsymmetricBattleFormats.RAID_DOUBLES.getName(),
+            AsymmetricBattleFormats.RAID_TRIPLES.getName(),
+            AsymmetricBattleFormats.RAID_QUADRUPLES.getName(),
+            AsymmetricBattleFormats.RAID_PENTUPLES.getName(),
+            AsymmetricBattleFormats.RAID_SEXTUPLES.getName()
+        );
     }
 
-    public static boolean isAsymmetricBattle(BattleFormat battleFormat) {
-        return isAsymmetricBattle(battleFormat.getBattleType());
+    public static boolean isAsymmetricBattle(BattleFormat format) {
+        return isAsymmetricBattle(format.getBattleType());
     }
 
     public static boolean isAsymmetricBattle(PokemonBattle battle) {
@@ -31,15 +33,43 @@ public class AsymmetricUtils {
     }
 
     public static boolean isAsymmetricOrMultiBattle(BattleType battleType) {
-        if (battleType.getName().equalsIgnoreCase(BattleTypes.INSTANCE.getMULTI().getName())) return true;
-        else return isAsymmetricBattle(battleType);
+        return isFormat(
+            battleType,
+            AsymmetricBattleFormats.QUADRUPLES.getName(),
+            AsymmetricBattleFormats.PENTUPLES.getName(),
+            AsymmetricBattleFormats.SEXTUPLES.getName(),
+            AsymmetricBattleFormats.HORDE.getName(),
+            AsymmetricBattleFormats.RAID.getName(),
+            AsymmetricBattleFormats.RAID_SINGLES.getName(),
+            AsymmetricBattleFormats.RAID_DOUBLES.getName(),
+            AsymmetricBattleFormats.RAID_TRIPLES.getName(),
+            AsymmetricBattleFormats.RAID_QUADRUPLES.getName(),
+            AsymmetricBattleFormats.RAID_PENTUPLES.getName(),
+            AsymmetricBattleFormats.RAID_SEXTUPLES.getName(),
+            BattleTypes.INSTANCE.getMULTI().getName()
+        );
     }
 
-    public static boolean isAsymmetricOrMultiBattle(BattleFormat battleFormat) {
-        return isAsymmetricOrMultiBattle(battleFormat.getBattleType());
+    public static boolean isAsymmetricOrMultiBattle(BattleFormat format) {
+        return isAsymmetricOrMultiBattle(format.getBattleType());
     }
 
     public static boolean isAsymmetricOrMultiBattle(PokemonBattle battle) {
         return isAsymmetricOrMultiBattle(battle.getFormat().getBattleType());
+    }
+
+    public static boolean isFormat(BattleType battleType, String... formats) {
+        for (String format : formats) {
+            if (battleType.getName().equalsIgnoreCase(format)) return true;
+        }
+        return false;
+    }
+
+    public static boolean isFormat(BattleFormat format, String... formats) {
+        return isFormat(format.getBattleType(), formats);
+    }
+
+    public static boolean isFormat(PokemonBattle battle, String... formats) {
+        return isFormat(battle.getFormat(), formats);
     }
 }

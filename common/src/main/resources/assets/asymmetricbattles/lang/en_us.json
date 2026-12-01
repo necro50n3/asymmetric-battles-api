@@ -13,6 +13,7 @@
     "asymmetricbattles.battle.types.raid_sextuples": "Sextuple Battle",
     "asymmetricbattles.config.enable_pvp_challenges": "Enable PvP Challenges",
     "asymmetricbattles.config.enable_debug": "Enable Debugging",
+    "asymmetricbattles.ui.interact.join": "Join Battle",
     "cobblemon.battle.invalid_dummy": "Attempted to start a battle without at least one valid actor on one side.",
     "cobblemon.battle.pokeball_not_alone": "You can only capture wild Pokémon when it's alone!",
     "cobblemon.join.sent": "You requested to join %1$s's battle.",

@@ -1,27 +1,31 @@
-package com.necro.asymmetric.battles.common.battle;
+package com.necro.asymmetric.battles.common.battle.multi;
 
+import com.cobblemon.mod.common.api.interaction.ServerPlayerActionRequest;
 import com.cobblemon.mod.common.battles.BattleFormat;
-import com.cobblemon.mod.common.battles.ChallengeManager;
 import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
 
-public class MultiBattleJoin extends ChallengeManager.BattleChallenge {
+public class MultiBattleJoinRequest implements ServerPlayerActionRequest {
+    private final UUID requestID;
     private final ServerPlayer sender;
     private final ServerPlayer receiver;
     private final UUID selectedPokemonId;
+    private final BattleFormat format;
     private final int expiryTime;
 
-    public MultiBattleJoin(ServerPlayer sender, ServerPlayer receiver, UUID selectedPokemonId, int expiryTime) {
+    public MultiBattleJoinRequest(ServerPlayer sender, ServerPlayer receiver, UUID selectedPokemonId, BattleFormat format, int expiryTime) {
+        this.requestID = UUID.randomUUID();
         this.sender = sender;
         this.receiver = receiver;
         this.selectedPokemonId = selectedPokemonId;
+        this.format = format;
         this.expiryTime = expiryTime;
     }
 
-    public MultiBattleJoin(ServerPlayer sender, ServerPlayer receiver, UUID selectedPokemonId) {
-        this(sender, receiver, selectedPokemonId, 20);
+    public MultiBattleJoinRequest(ServerPlayer sender, ServerPlayer receiver, UUID selectedPokemonId, BattleFormat format) {
+        this(sender, receiver, selectedPokemonId, format, 20);
     }
 
     @Override
@@ -34,14 +38,12 @@ public class MultiBattleJoin extends ChallengeManager.BattleChallenge {
         return this.receiver;
     }
 
-    @Override
     public @NotNull UUID getSelectedPokemonId() {
         return this.selectedPokemonId;
     }
 
-    @Override
     public @NotNull BattleFormat getBattleFormat() {
-        return BattleFormat.Companion.getGEN_9_MULTI();
+        return this.format;
     }
 
     @Override
@@ -52,5 +54,10 @@ public class MultiBattleJoin extends ChallengeManager.BattleChallenge {
     @Override
     public int getExpiryTime() {
         return this.expiryTime;
+    }
+
+    @Override
+    public @NotNull UUID getRequestID() {
+        return this.requestID;
     }
 }

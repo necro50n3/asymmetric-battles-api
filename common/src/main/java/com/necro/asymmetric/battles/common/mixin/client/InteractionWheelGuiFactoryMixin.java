@@ -2,7 +2,7 @@ package com.necro.asymmetric.battles.common.mixin.client;
 
 import com.cobblemon.mod.common.battles.BattleFormat;
 import com.cobblemon.mod.common.client.CobblemonClient;
-import com.cobblemon.mod.common.client.gui.interact.battleRequest.BattleConfigureGUI;
+import com.cobblemon.mod.common.client.gui.interact.wheel.InteractWheelGUI;
 import com.cobblemon.mod.common.client.gui.interact.wheel.InteractWheelGuiFactoryKt;
 import com.cobblemon.mod.common.client.gui.interact.wheel.InteractWheelOption;
 import com.cobblemon.mod.common.client.gui.interact.wheel.Orientation;
@@ -10,17 +10,22 @@ import com.cobblemon.mod.common.net.messages.client.PlayerInteractOptionsPacket;
 import com.google.common.collect.Multimap;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.necro.asymmetric.battles.common.battle.AsymmetricOptions;
+import com.necro.asymmetric.battles.common.battle.client.ClientJoinRequest;
+import com.necro.asymmetric.battles.common.battle.client.ClientJoinRequests;
+import com.necro.asymmetric.battles.common.network.AsymmetricNetworkMessages;
 import kotlin.Unit;
+import net.minecraft.client.Minecraft;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.ModifyVariable;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import static com.cobblemon.mod.common.util.MiscUtilsKt.cobblemonResource;
 
 @Mixin(InteractWheelGuiFactoryKt.class)
 public class InteractionWheelGuiFactoryMixin {
-    @ModifyVariable(method = "createPlayerInteractGui", at = @At(value = "STORE"), remap = false, name = "options")
-    private static Multimap<Orientation, InteractWheelOption> addJoinBattleOption(Multimap<Orientation, InteractWheelOption> options, @Local(argsOnly = true) PlayerInteractOptionsPacket packet) {
+    @Inject(method = "createPlayerInteractGui", at = @At("RETURN"), remap = false)
+    private static void removeTradeOptionInBattle(PlayerInteractOptionsPacket optionsPacket, CallbackInfoReturnable<InteractWheelGUI> cir, @Local(name = "options") Multimap<Orientation, InteractWheelOption> options) {
         InteractWheelOption joinOption = new InteractWheelOption(
             cobblemonResource("textures/gui/interact/interact_wheel_icon_battle.png"),
             cobblemonResource("textures/gui/interact/interact_wheel_icon_exclamation.png"),
@@ -28,13 +33,18 @@ public class InteractionWheelGuiFactoryMixin {
             "asymmetricbattles.ui.interact.join",
             () -> null,
             () -> {
-                BattleConfigureGUI.Companion.sendBattleRequest(BattleFormat.Companion.getGEN_9_MULTI(), packet);
+                if (ClientJoinRequests.JOIN_REQUESTS.isEmpty()) AsymmetricNetworkMessages.BATTLE_JOIN.accept(optionsPacket.getNumericTargetId(), optionsPacket.getSelectedPokemonId(), BattleFormat.Companion.getGEN_9_MULTI());
+                ClientJoinRequest request = ClientJoinRequests.getRequestFrom(optionsPacket.getTargetId());
+                if (request != null) AsymmetricNetworkMessages.BATTLE_JOIN_RESPONSE.accept(optionsPacket.getNumericTargetId(), request.getRequestID(), optionsPacket.getSelectedPokemonId(), true);
+                Minecraft.getInstance().setScreen(null);
                 return Unit.INSTANCE;
             }
         );
 
-        if (packet.getOptions().get(AsymmetricOptions.JOIN_BATTLE) == PlayerInteractOptionsPacket.OptionStatus.AVAILABLE) options.put(Orientation.NORTHWEST, joinOption);
-        if (CobblemonClient.INSTANCE.getBattle() != null) options.removeAll(Orientation.NORTHEAST);
-        return options;
+        if (optionsPacket.getOptions().get(AsymmetricOptions.JOIN_BATTLE) == PlayerInteractOptionsPacket.OptionStatus.AVAILABLE) {
+            options.removeAll(Orientation.NORTHEAST);
+            options.put(Orientation.NORTHEAST, joinOption);
+        }
+        else if (CobblemonClient.INSTANCE.getBattle() != null) options.removeAll(Orientation.NORTHEAST);
     }
 }

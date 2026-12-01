@@ -3,6 +3,7 @@ package com.necro.asymmetric.battles.common.mixin.client;
 import com.cobblemon.mod.common.client.CobblemonClient;
 import com.cobblemon.mod.common.client.keybind.keybinds.PartySendBinding;
 import com.cobblemon.mod.common.pokemon.Pokemon;
+import com.necro.asymmetric.battles.common.battle.client.ClientJoinRequests;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import org.spongepowered.asm.mixin.Mixin;
@@ -18,7 +19,7 @@ public abstract class PartySendBindingMixin {
 
     @Inject(method = "toggleBattleScreen", at = @At("HEAD"), remap = false, cancellable = true)
     private void shiftKeyToWheel(CallbackInfo ci) {
-        if (CobblemonClient.INSTANCE.getRequests().getBattleChallenges().isEmpty() || !Minecraft.getInstance().player.isCrouching()) return;
+        if (ClientJoinRequests.JOIN_REQUESTS.isEmpty() || !Minecraft.getInstance().player.isCrouching()) return;
 
         Pokemon selectedPartyPokemon = null;
         if (CobblemonClient.INSTANCE.getStorage().getSelectedSlot() >= 0) {

@@ -18,11 +18,9 @@
     "entity.EmptyPokeBallEntityMixin",
     "entity.PokemonMixin",
     "entity.PokemonServerDelegateMixin",
-    "interaction.ChallengeHandlerMixin",
     "interaction.ChallengeManagerMixin",
     "interaction.PlayerInteractOptionsMixin",
-    "interaction.RequestInteractionsHandlerMixin",
-    "interaction.RequestManagerMixin"
+    "interaction.RequestInteractionsHandlerMixin"
   ],
   "injectors": {
     "defaultRequire": 1
@@ -33,6 +31,7 @@
     "client.BattleMoveSelectionMixin",
     "client.BattleOverlayMixin",
     "client.BattleTargetSelectionMixin",
+    "client.ClientPlayerActionRequestsMixin",
     "client.InteractionWheelGuiFactoryMixin",
     "client.PartySendBindingMixin",
     "client.TargetTileMixin"
