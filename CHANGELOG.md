@@ -2,6 +2,4 @@
   - All wild battles are now multi battles unless overridden by another mod.
   - Horde battles are now considered multi battles, adding support for battle joins and SOS calls.
 - Added a `BATTLE_INIT` developer event for better mod integrations.
-- Fixed issue with starting battles with NPCs.
 - Fixed compatibility with Cobblemon Shadowed Hearts.
-- Other minor miscellaneous bug fixes.
