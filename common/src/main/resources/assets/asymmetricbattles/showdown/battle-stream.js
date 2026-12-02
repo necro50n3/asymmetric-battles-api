@@ -243,8 +243,11 @@ ${team}`);
       }
       case "sosupdate": {
         const [toSide, calledSOS] = splitFirst(message, " ");
-        this.battle.sides[parseInt(toSide)].pokemon.forEach(p => p.addVolatile('wild'));
-        if (calledSOS === "true") this.battle.calledSOS = true;
+        const index = parseInt(toSide);
+        if (this.battle.sides.length > index) {
+          this.battle.sides[index].pokemon.forEach(p => p.addVolatile('wild'));
+          if (calledSOS === "true") this.battle.calledSOS = true;
+        }
         break;
       }
       case "forcesos": {

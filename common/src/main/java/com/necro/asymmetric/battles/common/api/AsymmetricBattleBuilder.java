@@ -14,6 +14,8 @@ import com.necro.asymmetric.battles.common.battle.InvalidDummyActorError;
 import com.necro.asymmetric.battles.common.api.actor.DummyBattleActor;
 import com.necro.asymmetric.battles.common.compat.ModCompat;
 import com.necro.asymmetric.battles.common.compat.rctapi.RCTAsymmetricCompat;
+import com.necro.asymmetric.battles.common.events.AsymmetricEvents;
+import com.necro.asymmetric.battles.common.events.BattleInitEvent;
 import com.necro.asymmetric.battles.common.util.PokemonLocatorUtils;
 import kotlin.Unit;
 import net.minecraft.resources.ResourceLocation;
@@ -68,11 +70,14 @@ public class AsymmetricBattleBuilder {
             BattleSide side1 = new BattleSide(p1);
             BattleSide side2 = new BattleSide(p2);
             PokemonLocatorUtils.rearrangeBattle(side1, side2);
-            return BattleRegistry.startBattle(format, side1, side2, true)
+            BattleStartResult result = BattleRegistry.startBattle(format, side1, side2, true)
                 .ifSuccessful(battle -> {
                     battle.getBattlePartyStores().addAll(battlePartyStores);
                     return Unit.INSTANCE;
                 });
+            BattleInitEvent event = new BattleInitEvent(result, p1, null, p2, null, format);
+            AsymmetricEvents.BATTLE_INIT.emit(event);
+            return event.result();
         }
         else return errors;
     }
@@ -160,11 +165,14 @@ public class AsymmetricBattleBuilder {
             BattleSide side1 = new BattleSide(p1, p3);
             BattleSide side2 = new BattleSide(p2, p4);
             PokemonLocatorUtils.rearrangeBattle(side1, side2);
-            return BattleRegistry.startBattle(format, side1, side2, true)
+            BattleStartResult result = BattleRegistry.startBattle(format, side1, side2, true)
                 .ifSuccessful(battle -> {
                     battle.getBattlePartyStores().addAll(playerPartyStores);
                     return Unit.INSTANCE;
                 });
+            BattleInitEvent event = new BattleInitEvent(result, p1, null, p2, null, format);
+            AsymmetricEvents.BATTLE_INIT.emit(event);
+            return event.result();
         }
         else return errors;
     }
@@ -188,16 +196,19 @@ public class AsymmetricBattleBuilder {
      * @return A {@link BattleStartResult} containing the started battle or validation errors.
      */
     private static BattleStartResult hordeBattle(PlayerBattleActor p1, HordeBattleActor p2) {
-        BattleFormat battleFormat = AsymmetricBattleFormats.GEN_9_HORDE;
+        BattleFormat format = AsymmetricBattleFormats.GEN_9_HORDE;
         ErroredBattleStart errors = new ErroredBattleStart();
 
-        checkActor(p1, errors, battleFormat, getBattleTheme(p2), -1, List.of());
+        checkActor(p1, errors, format, getBattleTheme(p2), -1, List.of());
 
         if (errors.isEmpty()) {
             BattleSide side1 = new BattleSide(p1, BattleParticipant.dummy().toActor());
             BattleSide side2 = new BattleSide(p2, BattleParticipant.dummy().toActor());
             PokemonLocatorUtils.rearrangeBattle(side1, side2);
-            return BattleRegistry.startBattle(battleFormat, side1, side2, true);
+            BattleStartResult result = BattleRegistry.startBattle(format, side1, side2, true);
+            BattleInitEvent event = new BattleInitEvent(result, p1, null, p2, null, format);
+            AsymmetricEvents.BATTLE_INIT.emit(event);
+            return event.result();
         }
         else return errors;
     }
