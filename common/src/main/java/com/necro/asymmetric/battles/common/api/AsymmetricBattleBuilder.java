@@ -70,14 +70,13 @@ public class AsymmetricBattleBuilder {
             BattleSide side1 = new BattleSide(p1);
             BattleSide side2 = new BattleSide(p2);
             PokemonLocatorUtils.rearrangeBattle(side1, side2);
-            BattleStartResult result = BattleRegistry.startBattle(format, side1, side2, true)
+            return BattleRegistry.startBattle(format, side1, side2, true)
                 .ifSuccessful(battle -> {
                     battle.getBattlePartyStores().addAll(battlePartyStores);
+                    BattleInitEvent event = new BattleInitEvent(battle);
+                    AsymmetricEvents.BATTLE_INIT.emit(event);
                     return Unit.INSTANCE;
                 });
-            BattleInitEvent event = new BattleInitEvent(result, p1, null, p2, null, format);
-            AsymmetricEvents.BATTLE_INIT.emit(event);
-            return event.result();
         }
         else return errors;
     }
@@ -165,14 +164,13 @@ public class AsymmetricBattleBuilder {
             BattleSide side1 = new BattleSide(p1, p3);
             BattleSide side2 = new BattleSide(p2, p4);
             PokemonLocatorUtils.rearrangeBattle(side1, side2);
-            BattleStartResult result = BattleRegistry.startBattle(format, side1, side2, true)
+            return BattleRegistry.startBattle(format, side1, side2, true)
                 .ifSuccessful(battle -> {
                     battle.getBattlePartyStores().addAll(playerPartyStores);
+                    BattleInitEvent event = new BattleInitEvent(battle);
+                    AsymmetricEvents.BATTLE_INIT.emit(event);
                     return Unit.INSTANCE;
                 });
-            BattleInitEvent event = new BattleInitEvent(result, p1, null, p2, null, format);
-            AsymmetricEvents.BATTLE_INIT.emit(event);
-            return event.result();
         }
         else return errors;
     }
@@ -205,10 +203,12 @@ public class AsymmetricBattleBuilder {
             BattleSide side1 = new BattleSide(p1, BattleParticipant.dummy().toActor());
             BattleSide side2 = new BattleSide(p2, BattleParticipant.dummy().toActor());
             PokemonLocatorUtils.rearrangeBattle(side1, side2);
-            BattleStartResult result = BattleRegistry.startBattle(format, side1, side2, true);
-            BattleInitEvent event = new BattleInitEvent(result, p1, null, p2, null, format);
-            AsymmetricEvents.BATTLE_INIT.emit(event);
-            return event.result();
+            return BattleRegistry.startBattle(format, side1, side2, true)
+                .ifSuccessful(battle -> {
+                    BattleInitEvent event = new BattleInitEvent(battle);
+                    AsymmetricEvents.BATTLE_INIT.emit(event);
+                    return Unit.INSTANCE;
+                });
         }
         else return errors;
     }
