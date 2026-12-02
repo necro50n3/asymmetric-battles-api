@@ -1,7 +1,1 @@
-- Added the ability to request to join another player's wild battle.
-  - You can request to join by pressing the interact (R) key on a battling player.
-  - You can accept a request by crouching and pressing the interact (R) key on the player who requested to join.
-  - All wild battles are now multi battles unless overridden by another mod.
-  - Horde battles are now considered multi battles, adding support for battle joins and SOS calls.
-- Added a `BATTLE_INIT` developer event for better mod integrations.
-- Fixed compatibility with Cobblemon Shadowed Hearts.
+- Horde Battles now automatically filter fainted targets from the battle target selection menu.

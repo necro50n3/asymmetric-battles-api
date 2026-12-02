@@ -61,7 +61,8 @@ public abstract class BattleTargetSelectionMixin extends BattleActionSelection {
         ClientBattleSide foeSide = allySide == battle.getSide1() ? battle.getSide2() : battle.getSide1();
 
         int allyTeamSize = CollectionsKt.filter(allySide.getActiveClientBattlePokemon(), pokemon -> pokemon.getBattlePokemon() != null).size();
-        int foeTeamSize = CollectionsKt.filter(foeSide.getActiveClientBattlePokemon(), pokemon -> pokemon.getBattlePokemon() != null).size();
+        int foeTeamSize = CollectionsKt.filter(foeSide.getActiveClientBattlePokemon(), pokemon ->
+            pokemon.getBattlePokemon() != null && (!AsymmetricUtils.isFormat(battle.getBattleFormat(), "horde") || pokemon.getBattlePokemon().getHpValue() > 0)).size();
 
         int allyIndex = 0;
         int foeIndex = 0;
@@ -69,6 +70,7 @@ public abstract class BattleTargetSelectionMixin extends BattleActionSelection {
         for (ActiveClientBattlePokemon target : this.targets) {
             if (target.getBattlePokemon() == null) continue;
             boolean isAlly = target.isAllied(request.getActivePokemon());
+            if (!isAlly && AsymmetricUtils.isFormat(battle.getBattleFormat(), "horde") && target.getBattlePokemon().getHpValue() <= 0) continue;
 
             int teamSize;
             int sideIndex;
