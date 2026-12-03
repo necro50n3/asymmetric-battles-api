@@ -258,7 +258,7 @@ public class AsymmetricBattleBuilder {
             battlePartyStores.add(tempStore);
         }
 
-        if (!battleTeam.isEmpty() && battleTeam.getFirst().getHealth() <= 0) {
+        if (battleTeam.isEmpty() || battleTeam.stream().allMatch(battlePokemon -> battlePokemon.getHealth() <= 0)) {
             errors.getParticipantErrors().get(actor).add(BattleStartError.Companion.insufficientPokemon(
                 player,
                 format.getBattleType().getSlotsPerActor(),
@@ -298,7 +298,7 @@ public class AsymmetricBattleBuilder {
             }
         }
 
-        if (!battleTeam.isEmpty() && battleTeam.getFirst().getHealth() <= 0) {
+        if (battleTeam.isEmpty() || battleTeam.stream().allMatch(battlePokemon -> battlePokemon.getHealth() <= 0)) {
             errors.getParticipantErrors().get(actor).add(BattleStartError.Companion.insufficientPokemon(
                 entity,
                 format.getBattleType().getSlotsPerActor(),

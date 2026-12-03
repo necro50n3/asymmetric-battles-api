@@ -62,8 +62,8 @@ public class BattleBuilderMixin {
     }
 
     @WrapOperation(method = { "pvp1v1*", "pvp2v2*", "pve*", "pvn*" }, at = @At(value = "INVOKE", target = "Ljava/util/Collection;add(Ljava/lang/Object;)Z"), remap = false)
-    private static boolean cancelInsufficientPokemonError(Collection<BattleStartError> set, Object error, Operation<Boolean> original) {
-        if (error instanceof InsufficientPokemonError) return false;
-        return original.call(set, error);
+    private static boolean cancelInsufficientPokemonError(Collection<BattleStartError> set, Object object, Operation<Boolean> original) {
+        if (object instanceof InsufficientPokemonError error && error.getHadCount() > 0) return false;
+        return original.call(set, object);
     }
 }
