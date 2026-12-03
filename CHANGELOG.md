@@ -1,1 +1,2 @@
 - Removed some debug logs which snuck into release.
+- Fixed an issue when players attempt to accept multiple players to a battle.

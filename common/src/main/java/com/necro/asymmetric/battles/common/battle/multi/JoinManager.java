@@ -9,12 +9,14 @@ import com.cobblemon.mod.common.battles.BattleRegistry;
 import com.cobblemon.mod.common.util.PlayerExtensionsKt;
 import com.necro.asymmetric.battles.common.api.AsymmetricAPI;
 import com.necro.asymmetric.battles.common.api.BattleParticipant;
+import com.necro.asymmetric.battles.common.api.actor.DummyBattleActor;
 import com.necro.asymmetric.battles.common.network.packet.BattleJoinExpiredPacket;
 import com.necro.asymmetric.battles.common.network.packet.BattleJoinNotificationPacket;
 import net.minecraft.ChatFormatting;
 import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -72,12 +74,23 @@ public class JoinManager extends RequestManager<MultiBattleJoinRequest> {
         if (PlayerExtensionsKt.party(request.getReceiver()).toGappyList().stream().noneMatch(pokemon -> pokemon != null && !pokemon.isFainted())) {
             request.notifySender(true, "error.insufficient_pokemon.other", request.getReceiver().getName().copy().withStyle(ChatFormatting.AQUA));
             request.notifyReceiver(true, "error.insufficient_pokemon.self");
+            return false;
         }
         else if (PlayerExtensionsKt.party(request.getSender()).toGappyList().stream().noneMatch(pokemon -> pokemon != null && !pokemon.isFainted())) {
             request.notifySender(true, "error.insufficient_pokemon.self");
             request.notifyReceiver(true, "error.insufficient_pokemon.other", request.getSender().getName().copy().withStyle(ChatFormatting.AQUA));
+            return false;
         }
-        else return true;
+
+        PokemonBattle battle = BattleRegistry.getBattleByParticipatingPlayer(request.getReceiver());
+        if (battle == null || battle.getFormat().getBattleType().getActorsPerSide() == 1) return false;
+        BattleActor actor = battle.getActor(request.getReceiver());
+        if (actor == null) return false;
+        if (Arrays.stream(actor.getSide().getActors()).anyMatch(DummyBattleActor.class::isInstance)) return true;
+        else {
+            request.notifySender(true, "error.no_space");
+            request.notifyReceiver(true, "error.no_space");
+        }
         return false;
     }
 

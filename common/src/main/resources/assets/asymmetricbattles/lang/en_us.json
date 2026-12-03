@@ -26,7 +26,9 @@
     "cobblemon.join.expired.receiver": "The join request from %1$s has timed out!",
     "cobblemon.join.canceled.sender": "You canceled your join request to %1$s.",
     "cobblemon.join.canceled.receiver": "%1$s canceled their join request...",
+    "cobblemon.join.error.insufficient_pokemon.other": "%1$s doesn't have any Pokémon to battle with!",
     "cobblemon.join.error.insufficient_pokemon.self": "You don't have any Pokémon to battle with!",
     "cobblemon.join.error.duplicate": "You already have a pending request sent to %1$s.",
-    "cobblemon.join.error.pending": "%1$s already has a pending request for you."
+    "cobblemon.join.error.pending": "%1$s already has a pending request for you.",
+    "cobblemon.join.error.no_space": "There is no more space in this battle!"
 }
