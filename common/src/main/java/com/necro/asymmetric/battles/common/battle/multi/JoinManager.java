@@ -97,7 +97,7 @@ public class JoinManager extends RequestManager<MultiBattleJoinRequest> {
     @Override
     public boolean isBusy(@NotNull ServerPlayer player) {
         return PlayerExtensionsKt.isTrading(player);
-}
+    }
 
     public void setLead(ServerPlayer player, UUID lead) {
         this.selectedLead.put(player.getUUID(), lead);

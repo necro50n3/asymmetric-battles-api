@@ -22,8 +22,14 @@ Asymmetric Battles API lifts core restrictions around Cobblemon's and Showdown's
 Asymmetric Battles API heavily modifies the showdown files and may cause incompatibility issues with mods that do similar things, but includes built-in compatibility with a few popular mods.
 - Mega Showdown
 - Genesis Forms
-- Shadowed Hearts
 - RCT API
+- Shadowed Hearts
+
+## Known Incompatibilities:
+#### Wild Battle API
+Pokémon will sometimes attack each other instead of the player.
+#### CobbleQuests & Expeditions
+Players are unable to start any kind of Multi Battle.
 
 ## For Developers
 <details>
