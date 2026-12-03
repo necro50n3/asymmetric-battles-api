@@ -2371,12 +2371,10 @@ class Battle {
             side.pokemonLeft = side.pokemon.filter((pk) => !pk.fainted).length;
         }
         this.add("start");
-        this.add("1");
         for (const pokemon of this.getAllPokemon()) {
           // ABA: Extracted Pokemon initialiser
           this.initPokemon(pokemon);
         }
-        this.add("2");
         if (this.format.onBattleStart)
           this.format.onBattleStart.call(this);
         for (const rule of this.ruleTable.keys()) {
@@ -2386,11 +2384,9 @@ class Battle {
           if (subFormat.onBattleStart)
             subFormat.onBattleStart.call(this);
         }
-        this.add("3");
         for (const side of this.sides) {
           // ABA: Added check for min between active slots and team size
           for (let i = 0; i < Math.min(side.active.length, side.pokemon.length); i++) {
-            this.add(side.id, 'active:', side.active?.length, 'foe:', side.foe?.id, 'gameType:', this.gameType, 'playerCount:', this.format.playerCount);
             if (!side.pokemonLeft) {
               side.active[i] = side.pokemon[i];
               side.active[i].fainted = true;
@@ -2400,11 +2396,9 @@ class Battle {
             }
           }
         }
-        this.add("4");
         for (const pokemon of this.getAllPokemon()) {
           this.singleEvent("Start", this.dex.conditions.getByID(pokemon.species.id), pokemon.speciesState, pokemon);
         }
-        this.add("5");
         this.midTurn = true;
         break;
       }

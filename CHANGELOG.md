@@ -1,2 +1,1 @@
-- Horde Battles now automatically filter fainted targets from the battle target selection menu.
-- Fixed a single typo that broke NPC and trainer battles.
+- Removed some debug logs which snuck into release.
