@@ -1,6 +1,7 @@
 package com.necro.asymmetric.battles.common.mixin.client;
 
 import com.cobblemon.mod.common.battles.BattleFormat;
+import com.cobblemon.mod.common.battles.BattleTypes;
 import com.cobblemon.mod.common.battles.Targetable;
 import com.cobblemon.mod.common.client.battle.ActiveClientBattlePokemon;
 import com.cobblemon.mod.common.client.battle.ClientBattleActor;
@@ -44,9 +45,19 @@ public abstract class ActiveClientBattlePokemonMixin implements Targetable {
         cir.setReturnValue((char) ('a' + slotOffset));
     }
 
-    @Inject(method = "getAdjacent", at = @At("HEAD"), cancellable = true, remap = false, require = 1)
+    @Inject(method = "isAllied", at = @At("HEAD"), remap = false, cancellable = true)
+    private void isAlliedFreeForAll(Targetable other, CallbackInfoReturnable<Boolean> cir) {
+        if (AsymmetricUtils.isFormat(this.getFormat(), BattleTypes.INSTANCE.getROYAL().getName())) cir.setReturnValue(other == this);
+    }
+
+    @Inject(method = "getSidePokemon*", at = @At("HEAD"), remap = false, cancellable = true)
+    private void getSidePokemonFreeForAll(CallbackInfoReturnable<Iterable<ActiveClientBattlePokemon>> cir) {
+        if (AsymmetricUtils.isFormat(this.getFormat(), BattleTypes.INSTANCE.getROYAL().getName())) cir.setReturnValue(this.getActor().getActivePokemon());
+    }
+
+    @Inject(method = "getAdjacent", at = @At("HEAD"), cancellable = true, remap = false)
     private void getAllAdjacent(CallbackInfoReturnable<List<Targetable>> cir) {
-        if (!AsymmetricUtils.isAsymmetricBattle(this.getFormat())) return;
+        if (!AsymmetricUtils.isAsymmetricBattle(this.getFormat()) && !AsymmetricUtils.isFormat(this.getFormat(), BattleTypes.INSTANCE.getROYAL().getName())) return;
         cir.setReturnValue(CollectionsKt.filter(
             this.getAllActivePokemon(),
             pokemon -> {

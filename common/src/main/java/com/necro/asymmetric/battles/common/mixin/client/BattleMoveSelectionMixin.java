@@ -1,5 +1,6 @@
 package com.necro.asymmetric.battles.common.mixin.client;
 
+import com.cobblemon.mod.common.battles.BattleTypes;
 import com.cobblemon.mod.common.client.CobblemonClient;
 import com.cobblemon.mod.common.client.battle.ActiveClientBattlePokemon;
 import com.cobblemon.mod.common.client.battle.ClientBattle;
@@ -8,6 +9,8 @@ import com.cobblemon.mod.common.client.gui.battle.BattleGUI;
 import com.cobblemon.mod.common.client.gui.battle.subscreen.BattleActionSelection;
 import com.cobblemon.mod.common.client.gui.battle.subscreen.BattleMoveSelection;
 import com.cobblemon.mod.common.client.gui.battle.subscreen.BattleTargetSelection;
+import com.necro.asymmetric.battles.common.util.AsymmetricUtils;
+import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.MutableComponent;
 import org.jetbrains.annotations.NotNull;
 import org.spongepowered.asm.mixin.Mixin;
@@ -33,6 +36,12 @@ public abstract class BattleMoveSelectionMixin extends BattleActionSelection {
         BattleMoveSelection.MoveTile move = this.moveTiles.stream().filter(moveTile -> moveTile.isHovered(mouseX, mouseY)).findFirst().orElse(null);
         ClientBattle battle = CobblemonClient.INSTANCE.getBattle();
         if (move == null || battle == null) return;
+        if (AsymmetricUtils.isFormat(battle.getBattleFormat(), BattleTypes.INSTANCE.getROYAL().getName())) {
+            this.getBattleGUI().changeActionSelection(new BattleTargetSelection(this.getBattleGUI(), this.getRequest(), move.getMove(), move.getResponse().getGimmickID(), move.getMove().getGimmickMove()));
+            this.playDownSound(Minecraft.getInstance().getSoundManager());
+            cir.setReturnValue(true);
+            return;
+        }
         if (!Set.of("multi", "raid", "raid_singles").contains(battle.getBattleFormat().getBattleType().getName())) return;
 
         int side1 = 0;

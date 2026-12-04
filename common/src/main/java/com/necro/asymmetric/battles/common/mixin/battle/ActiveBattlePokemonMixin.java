@@ -47,7 +47,7 @@ public abstract class ActiveBattlePokemonMixin implements Targetable {
     @Shadow
     public abstract Vec3 getSendOutPosition();
 
-    @Inject(method = "getLetter", at = @At("HEAD"), cancellable = true, remap = false, require = 1)
+    @Inject(method = "getLetter", at = @At("HEAD"), cancellable = true, remap = false)
     private void getCorrectLetter(CallbackInfoReturnable<Character> cir) {
         BattleActor actor = this.getActor();
         BattleSide side = this.getSide();
@@ -63,9 +63,19 @@ public abstract class ActiveBattlePokemonMixin implements Targetable {
         cir.setReturnValue((char) ('a' + slotOffset));
     }
 
-    @Inject(method = "getAdjacent", at = @At("HEAD"), cancellable = true, remap = false, require = 1)
+    @Inject(method = "isAllied", at = @At("HEAD"), remap = false, cancellable = true)
+    private void isAlliedFreeForAll(Targetable other, CallbackInfoReturnable<Boolean> cir) {
+        if (AsymmetricUtils.isFormat(this.getBattle(), BattleTypes.INSTANCE.getROYAL().getName())) cir.setReturnValue(other == this);
+    }
+
+    @Inject(method = "getSidePokemon*", at = @At("HEAD"), remap = false, cancellable = true)
+    private void getSidePokemonFreeForAll(CallbackInfoReturnable<List<ActiveBattlePokemon>> cir) {
+        if (AsymmetricUtils.isFormat(this.getBattle(), BattleTypes.INSTANCE.getROYAL().getName())) cir.setReturnValue(this.getActor().getActivePokemon());
+    }
+
+    @Inject(method = "getAdjacent", at = @At("HEAD"), cancellable = true, remap = false)
     private void getAllAdjacent(CallbackInfoReturnable<List<Targetable>> cir) {
-        if (!AsymmetricUtils.isAsymmetricBattle(this.getFormat())) return;
+        if (!AsymmetricUtils.isAsymmetricBattle(this.getFormat()) && !AsymmetricUtils.isFormat(this.getFormat(), BattleTypes.INSTANCE.getROYAL().getName())) return;
         cir.setReturnValue(CollectionsKt.filter(
             this.getAllActivePokemon(),
             pokemon -> {
@@ -93,7 +103,7 @@ public abstract class ActiveBattlePokemonMixin implements Targetable {
     @Inject(method = "getSendOutPosition", at = @At("HEAD"), cancellable = true, remap = false)
     private void getSendOutPositionExtension(CallbackInfoReturnable<Vec3> cir) {
         BattleType type = this.getFormat().getBattleType();
-        if (type.getPokemonPerSide() == 1 || type.getName().equalsIgnoreCase("raid")) return;
+        if ((!type.getName().equals(BattleTypes.INSTANCE.getROYAL().getName()) && type.getPokemonPerSide() == 1) || type.getName().equalsIgnoreCase("raid")) return;
         int pokemonPerSide = (int) this.getSide().getActivePokemon().stream().filter(ActiveBattlePokemon::hasPokemon).count();
 
         String pnx = this.getPNX();

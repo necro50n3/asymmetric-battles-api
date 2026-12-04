@@ -3,6 +3,7 @@ package com.necro.asymmetric.battles.common.mixin.interaction;
 import com.cobblemon.mod.common.api.battles.model.PokemonBattle;
 import com.cobblemon.mod.common.api.battles.model.actor.BattleActor;
 import com.cobblemon.mod.common.battles.BattleRegistry;
+import com.cobblemon.mod.common.battles.TeamManager;
 import com.cobblemon.mod.common.battles.actor.PlayerBattleActor;
 import com.cobblemon.mod.common.net.messages.client.PlayerInteractOptionsPacket.Options;
 import com.cobblemon.mod.common.net.messages.client.PlayerInteractOptionsPacket.OptionStatus;
@@ -40,9 +41,9 @@ public class RequestInteractionsHandlerMixin {
             instance.put(AsymmetricOptions.PENTUPLE_BATTLE, OptionStatus.AVAILABLE);
             instance.put(AsymmetricOptions.SEXTUPLE_BATTLE, OptionStatus.AVAILABLE);
 
-//            if (TeamManager.INSTANCE.getTeam(player) != null && TeamManager.INSTANCE.getTeam(targetPlayerEntity) != null) {
-//                instance.put(Options.ROYAL_BATTLE, OptionStatus.AVAILABLE);
-//            }
+            if (TeamManager.INSTANCE.getTeam(player) != null && TeamManager.INSTANCE.getTeam(targetPlayerEntity) != null) {
+                instance.put(Options.ROYAL_BATTLE, OptionStatus.AVAILABLE);
+            }
         }
 
         if (AsymmetricBattlesAPI.CONFIG.ENABLE_BATTLE_JOIN) {

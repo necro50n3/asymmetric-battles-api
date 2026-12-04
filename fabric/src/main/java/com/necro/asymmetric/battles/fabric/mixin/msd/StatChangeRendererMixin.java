@@ -22,7 +22,7 @@ public class StatChangeRendererMixin {
     private static int modifyStartingLeftX(int startingLeftX, @Local(argsOnly = true) int order) {
         ClientBattle battle = CobblemonClient.INSTANCE.getBattle();
         if (battle == null) return startingLeftX;
-        if (!AsymmetricUtils.isAsymmetricBattle(battle.getBattleFormat())) return startingLeftX;
+        if (!AsymmetricUtils.isAsymmetricOrMultiBattle(battle.getBattleFormat())) return startingLeftX;
         else return BattleOverlay.HORIZONTAL_INSET + BattleOverlay.TILE_WIDTH - order * 2;
     }
 
