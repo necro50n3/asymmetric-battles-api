@@ -19,11 +19,11 @@ public class StatChangeRendererMixin {
         name = "startingLeftX",
         remap = false
     )
-    private static int modifyStartingLeftX(int startingLeftX, @Local(argsOnly = true) int order) {
+    private static int modifyStartingLeftX(int startingLeftX, @Local(argsOnly = true) int order, @Local(argsOnly = true, ordinal = 1) boolean isCompact) {
         ClientBattle battle = CobblemonClient.INSTANCE.getBattle();
         if (battle == null) return startingLeftX;
-        if (!AsymmetricUtils.isAsymmetricBattle(battle.getBattleFormat())) return startingLeftX;
-        else return BattleOverlay.HORIZONTAL_INSET + BattleOverlay.TILE_WIDTH - order * 2;
+        if (!AsymmetricUtils.isAsymmetricOrMultiActorBattle(battle.getBattleFormat())) return startingLeftX;
+        else return BattleOverlay.HORIZONTAL_INSET + BattleOverlay.TILE_WIDTH - order * (isCompact ? 2 : 4);
     }
 
     @ModifyVariable(
@@ -32,12 +32,12 @@ public class StatChangeRendererMixin {
         name = "startingRightX",
         remap = false
     )
-    private static int modifyStartingRightX(int startingRightX, @Local(argsOnly = true) int order) {
+    private static int modifyStartingRightX(int startingRightX, @Local(argsOnly = true) int order, @Local(argsOnly = true, ordinal = 1) boolean isCompact) {
         ClientBattle battle = CobblemonClient.INSTANCE.getBattle();
-        if (battle == null || !AsymmetricUtils.isAsymmetricOrMultiBattle(battle.getBattleFormat())) return startingRightX;
+        if (battle == null || !AsymmetricUtils.isAsymmetricOrMultiActorBattle(battle.getBattleFormat())) return startingRightX;
 
         int screenWidth = Minecraft.getInstance().getWindow().getGuiScaledWidth();
-        return screenWidth - BattleOverlay.HORIZONTAL_INSET - BattleOverlay.TILE_WIDTH - 1 + order * 2;
+        return screenWidth - BattleOverlay.HORIZONTAL_INSET - BattleOverlay.TILE_WIDTH - 1 + order * (isCompact ? 2 : 4);
     }
 
     @ModifyVariable(
@@ -46,9 +46,9 @@ public class StatChangeRendererMixin {
         name = "y",
         remap = false
     )
-    private static int modifyY(int y, @Local(argsOnly = true) int order) {
+    private static int modifyY(int y, @Local(argsOnly = true) int order, @Local(argsOnly = true, ordinal = 1) boolean isCompact) {
         ClientBattle battle = CobblemonClient.INSTANCE.getBattle();
-        if (battle == null || !AsymmetricUtils.isAsymmetricOrMultiBattle(battle.getBattleFormat())) return y;
-        return BattleOverlay.VERTICAL_INSET + order * 20;
+        if (battle == null || !AsymmetricUtils.isAsymmetricOrMultiActorBattle(battle.getBattleFormat())) return y;
+        return BattleOverlay.VERTICAL_INSET + order * (isCompact ? 20 : 40);
     }
 }

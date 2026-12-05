@@ -3,10 +3,7 @@ package com.necro.asymmetric.battles.common.mixin.client;
 import com.cobblemon.mod.common.battles.BattleFormat;
 import com.cobblemon.mod.common.battles.BattleTypes;
 import com.cobblemon.mod.common.battles.Targetable;
-import com.cobblemon.mod.common.client.battle.ActiveClientBattlePokemon;
-import com.cobblemon.mod.common.client.battle.ClientBattleActor;
-import com.cobblemon.mod.common.client.battle.ClientBattlePokemon;
-import com.cobblemon.mod.common.client.battle.ClientBattleSide;
+import com.cobblemon.mod.common.client.battle.*;
 import com.necro.asymmetric.battles.common.util.AsymmetricUtils;
 import kotlin.collections.CollectionsKt;
 import org.jetbrains.annotations.NotNull;
@@ -66,5 +63,35 @@ public abstract class ActiveClientBattlePokemonMixin implements Targetable {
                 return battlePokemon != null && battlePokemon.getHpValue() > 0;
             }
         ));
+    }
+
+    @Inject(method = "getSignedDigitRelativeTo", at = @At("HEAD"), remap = false, cancellable = true)
+    private void aba_getRoyalSignedDigit(Targetable other, CallbackInfoReturnable<String> cir) {
+        if (!AsymmetricUtils.isFormat(this.getFormat(), BattleTypes.INSTANCE.getROYAL().getName())) return;
+
+        int targetIndex = Integer.parseInt(this.getActorShowdownId().substring(1)) - 1;
+        int sourceIndex = Integer.parseInt(other.getActorShowdownId().substring(1)) - 1;
+
+        int digit = (targetIndex / 2) + 1;
+        boolean sameHalf = targetIndex % 2 == sourceIndex % 2;
+        cir.setReturnValue((sameHalf ? "-" : "+") + digit);
+    }
+
+    @Inject(method = "getOppositeOpponent", at = @At("HEAD"), remap = false, cancellable = true)
+    private void aba_getFreeForAllOppositeOpponent(CallbackInfoReturnable<Targetable> cir) {
+        if (!AsymmetricUtils.isFormat(this.getFormat(), BattleTypes.INSTANCE.getROYAL().getName())) return;
+        int digit = this.getDigit(true);
+        Targetable fallback = null;
+
+        for (Targetable pokemon : this.getAllActivePokemon()) {
+            if (pokemon == null || isAllied(pokemon)) continue;
+            if (pokemon.getDigit(false) == digit) {
+                cir.setReturnValue(pokemon);
+                return;
+            }
+            if (pokemon.getDigit(false) == 1) fallback = pokemon;
+        }
+
+        cir.setReturnValue(fallback);
     }
 }

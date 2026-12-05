@@ -1,3 +1,8 @@
+- Added the ability to challenge players to a Free For All/Royal battle.
+  - Battle challenges for royal battles are started the same way as a multi battle.
+  - All players must be in a multi battle team to start a royal battle.
+  - Up to 4 players can participate in a royal battle.
 - Removed some debug logs which snuck into release.
-- Fixed an issue when players attempt to accept multiple players to a battle.
-- Fixed an issue with players starting battles with no pokemon.
+- Fixed an issue with the battle overlay GUI positioning.
+- Fixed an issue when players attempt to accept multiple join requests from other players for a single battle.
+- Fixed an issue with players starting battles with no Pokémon.

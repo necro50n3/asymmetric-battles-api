@@ -50,7 +50,7 @@ public abstract class BattleTargetSelectionMixin extends BattleActionSelection {
         ClientBattle battle = CobblemonClient.INSTANCE.getBattle();
         if (battle == null) return;
         else if (AsymmetricUtils.isFormat(battle.getBattleFormat(), BattleTypes.INSTANCE.getROYAL().getName())) {
-            this.aba_modifyBaseTilesForRoyal(battle);
+            this.aba_modifyBaseTilesFreeForAll(battle);
             return;
         }
         else if (!AsymmetricUtils.isAsymmetricOrMultiBattle(battle.getBattleFormat())) return;
@@ -111,7 +111,7 @@ public abstract class BattleTargetSelectionMixin extends BattleActionSelection {
 
     @SuppressWarnings("ConstantConditions")
     @Unique
-    private void aba_modifyBaseTilesForRoyal(ClientBattle battle) {
+    private void aba_modifyBaseTilesFreeForAll(ClientBattle battle) {
         List<TargetTile> baseTiles = new ArrayList<>();
 
         for (ActiveClientBattlePokemon target : this.targets) {

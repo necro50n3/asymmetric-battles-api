@@ -26,32 +26,32 @@ public class BattleOverlayMixin {
         remap = false
     )
     private Iterable<ActiveClientBattlePokemon> filterPokemon(ClientBattleSide instance, Operation<Iterable<ActiveClientBattlePokemon>> original) {
-        if (!AsymmetricUtils.isAsymmetricOrMultiBattle(instance.getBattle().getBattleFormat())) return original.call(instance);
+        if (!AsymmetricUtils.isAsymmetricOrMultiActorBattle(instance.getBattle().getBattleFormat())) return original.call(instance);
         else return CollectionsKt.filter(original.call(instance), pokemon -> pokemon.getBattlePokemon() != null);
     }
 
     @ModifyVariable(method = "drawTile", at = @At("HEAD"), argsOnly = true, ordinal = 3, remap = false)
     private boolean forceCompact(boolean isCompact) {
         ClientBattle battle = CobblemonClient.INSTANCE.getBattle();
-        return isCompact || (battle != null && AsymmetricUtils.isAsymmetricOrMultiBattle(battle.getBattleFormat()));
+        return isCompact || (battle != null && battle.getBattleFormat().getBattleType().getPokemonPerSide() > 3);
     }
 
     @ModifyVariable(method = "drawTile", at = @At(value = "STORE", ordinal = 0), remap = false, name = "x")
-    private float overrideX(float x, @Local(argsOnly = true) ActiveClientBattlePokemon pokemon, @Local(argsOnly = true, ordinal = 0) int rank) {
+    private float overrideX(float x, @Local(argsOnly = true) ActiveClientBattlePokemon pokemon, @Local(argsOnly = true, ordinal = 0) int rank, @Local(argsOnly = true, ordinal = 3) boolean isCompact) {
         ClientBattle battle = CobblemonClient.INSTANCE.getBattle();
-        if (battle == null || !AsymmetricUtils.isAsymmetricOrMultiBattle(battle.getBattleFormat())) return x;
+        if (battle == null || !AsymmetricUtils.isAsymmetricOrMultiActorBattle(battle.getBattleFormat())) return x;
 
         int validSlots = (int) StreamSupport.stream(pokemon.getActor().getSide().getActiveClientBattlePokemon().spliterator(), false)
             .filter(active -> active.getBattlePokemon() != null)
             .count();
-        return 12 + (validSlots - rank - 1) * 2F;
+        return 12 + (validSlots - rank - 1) * (isCompact ? 2F : 4F);
     }
 
     @ModifyVariable(method = "drawTile", at = @At(value = "STORE", ordinal = 0), remap = false, name = "y")
-    private int overrideY(int y, @Local(argsOnly = true, ordinal = 0) int rank) {
+    private int overrideY(int y, @Local(argsOnly = true, ordinal = 0) int rank, @Local(argsOnly = true, ordinal = 3) boolean isCompact) {
         ClientBattle battle = CobblemonClient.INSTANCE.getBattle();
-        if (battle == null || !AsymmetricUtils.isAsymmetricOrMultiBattle(battle.getBattleFormat())) return y;
+        if (battle == null || !AsymmetricUtils.isAsymmetricOrMultiActorBattle(battle.getBattleFormat())) return y;
 
-        return 10 + rank * 20;
+        return 10 + rank * (isCompact ? 20 : 40);
     }
 }

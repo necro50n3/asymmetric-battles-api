@@ -58,6 +58,33 @@ public class AsymmetricUtils {
         return isAsymmetricOrMultiBattle(battle.getFormat().getBattleType());
     }
 
+    public static boolean isAsymmetricOrMultiActorBattle(BattleType battleType) {
+        return isFormat(
+            battleType,
+            AsymmetricBattleFormats.QUADRUPLES.getName(),
+            AsymmetricBattleFormats.PENTUPLES.getName(),
+            AsymmetricBattleFormats.SEXTUPLES.getName(),
+            AsymmetricBattleFormats.HORDE.getName(),
+            AsymmetricBattleFormats.RAID.getName(),
+            AsymmetricBattleFormats.RAID_SINGLES.getName(),
+            AsymmetricBattleFormats.RAID_DOUBLES.getName(),
+            AsymmetricBattleFormats.RAID_TRIPLES.getName(),
+            AsymmetricBattleFormats.RAID_QUADRUPLES.getName(),
+            AsymmetricBattleFormats.RAID_PENTUPLES.getName(),
+            AsymmetricBattleFormats.RAID_SEXTUPLES.getName(),
+            BattleTypes.INSTANCE.getMULTI().getName(),
+            BattleTypes.INSTANCE.getROYAL().getName()
+        );
+    }
+
+    public static boolean isAsymmetricOrMultiActorBattle(BattleFormat format) {
+        return isAsymmetricOrMultiActorBattle(format.getBattleType());
+    }
+
+    public static boolean isAsymmetricOrMultiActorBattle(PokemonBattle battle) {
+        return isAsymmetricOrMultiActorBattle(battle.getFormat().getBattleType());
+    }
+
     public static boolean isFormat(BattleType battleType, String... formats) {
         for (String format : formats) {
             if (battleType.getName().equalsIgnoreCase(format)) return true;

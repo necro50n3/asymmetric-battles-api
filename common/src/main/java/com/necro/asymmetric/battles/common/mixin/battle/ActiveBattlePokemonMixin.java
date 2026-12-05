@@ -18,11 +18,13 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.List;
+import java.util.stream.StreamSupport;
 
 @Mixin(ActiveBattlePokemon.class)
 public abstract class ActiveBattlePokemonMixin implements Targetable {
@@ -86,6 +88,36 @@ public abstract class ActiveBattlePokemonMixin implements Targetable {
         ));
     }
 
+    @Inject(method = "getSignedDigitRelativeTo", at = @At("HEAD"), remap = false, cancellable = true)
+    private void aba_getRoyalSignedDigit(Targetable other, CallbackInfoReturnable<String> cir) {
+        if (!AsymmetricUtils.isFormat(this.getFormat(), BattleTypes.INSTANCE.getROYAL().getName())) return;
+
+        int targetIndex = Integer.parseInt(this.getActorShowdownId().substring(1)) - 1;
+        int sourceIndex = Integer.parseInt(other.getActorShowdownId().substring(1)) - 1;
+
+        int digit = (targetIndex / 2) + 1;
+        boolean sameHalf = targetIndex % 2 == sourceIndex % 2;
+        cir.setReturnValue((sameHalf ? "-" : "+") + digit);
+    }
+
+    @Inject(method = "getOppositeOpponent", at = @At("HEAD"), remap = false, cancellable = true)
+    private void aba_getFreeForAllOppositeOpponent(CallbackInfoReturnable<Targetable> cir) {
+        if (!AsymmetricUtils.isFormat(this.getFormat(), BattleTypes.INSTANCE.getROYAL().getName())) return;
+        int digit = this.getDigit(true);
+        Targetable fallback = null;
+
+        for (Targetable pokemon : this.getAllActivePokemon()) {
+            if (pokemon == null || isAllied(pokemon)) continue;
+            if (pokemon.getDigit(false) == digit) {
+                cir.setReturnValue(pokemon);
+                return;
+            }
+            if (pokemon.getDigit(false) == 1) fallback = pokemon;
+        }
+
+        cir.setReturnValue(fallback);
+    }
+
     @Inject(method = "getPosition", at = @At("RETURN"), cancellable = true, remap = false)
     private void getRaidPosition(CallbackInfoReturnable<Pair<ServerLevel, Vec3>> cir) {
         if (cir.getReturnValue() != null) return;
@@ -103,7 +135,8 @@ public abstract class ActiveBattlePokemonMixin implements Targetable {
     @Inject(method = "getSendOutPosition", at = @At("HEAD"), cancellable = true, remap = false)
     private void getSendOutPositionExtension(CallbackInfoReturnable<Vec3> cir) {
         BattleType type = this.getFormat().getBattleType();
-        if ((!type.getName().equals(BattleTypes.INSTANCE.getROYAL().getName()) && type.getPokemonPerSide() == 1) || type.getName().equalsIgnoreCase("raid")) return;
+        if (AsymmetricUtils.isFormat(type, BattleTypes.INSTANCE.getROYAL().getName())) cir.setReturnValue(this.aba_getSendOutPositionFreeForAll());
+        if (type.getPokemonPerSide() == 1 || type.getName().equalsIgnoreCase("raid")) return;
         int pokemonPerSide = (int) this.getSide().getActivePokemon().stream().filter(ActiveBattlePokemon::hasPokemon).count();
 
         String pnx = this.getPNX();
@@ -161,5 +194,71 @@ public abstract class ActiveBattlePokemonMixin implements Targetable {
         }
 
         cir.setReturnValue(finalPos);
+    }
+
+    @Unique
+    private Vec3 aba_getSendOutPositionFreeForAll() {
+        int pokemonPerActor = 0;
+        int slotIndex = -1;
+
+        for (Targetable pokemon : this.getActorPokemon()) {
+            if (!pokemon.hasPokemon()) continue;
+            if (pokemon == this) slotIndex = pokemonPerActor;
+            pokemonPerActor++;
+        }
+        if (pokemonPerActor == 0 || slotIndex < 0) return null;
+
+        Vec3 actorEntityPos = PokemonLocatorUtils.getAveragePosition(new BattleActor[]{this.getActor()});
+        BattleActor[] actors = StreamSupport.stream(this.getBattle().getActors().spliterator(), false).toArray(BattleActor[]::new);
+        Vec3 centerEntityPos = PokemonLocatorUtils.getAveragePosition(actors);
+        if (actorEntityPos == null || centerEntityPos == null) return null;
+
+        Vec3 actorOffset = centerEntityPos.subtract(actorEntityPos);
+        double actorDistance = actorOffset.length();
+        if (actorDistance == 0.0) return null;
+
+        BattlePokemon battlePokemon = this.getBattlePokemon();
+
+        float width = battlePokemon.getOriginalPokemon().getForm().getHitbox().width();
+        float scale = battlePokemon.getOriginalPokemon().getForm().getBaseScale();
+        float pokemonWidth = width * scale;
+
+        double minDistance = 8.0;
+        Vec3 basePos = actorEntityPos;
+        if (actorDistance < minDistance) {
+            Vec3 scaledOffset = actorOffset.scale(minDistance / actorDistance);
+            basePos = actorEntityPos.subtract(scaledOffset.subtract(actorOffset));
+            actorOffset = scaledOffset;
+        }
+
+        Vec3 orthogonalVector = new Vec3(actorOffset.x, 0.0, actorOffset.z).normalize();
+        if (orthogonalVector.lengthSqr() == 0.0) return null;
+        orthogonalVector = orthogonalVector.cross(new Vec3(0.0, 1.0, 0.0));
+
+        double centerIndex = (pokemonPerActor - 1) / 2.0;
+        double sideOffset = (slotIndex - centerIndex) * 3.5;
+
+        double distFromCenter = Math.abs(slotIndex - centerIndex);
+        double forwardOffset = pokemonPerActor == 1 ? 0.30 : 0.30 - (distFromCenter / centerIndex) * 0.15;
+
+        Vec3 candidatePos = basePos.add(actorOffset.scale(forwardOffset)).add(orthogonalVector.scale(sideOffset));
+        Vec3 finalPos = candidatePos;
+
+        if (this.getActor() instanceof EntityBackedBattleActor<?> entityBackedActor) {
+            LivingEntity entity = entityBackedActor.getEntity();
+            if (entity != null) {
+                Level level = entity.level();
+                Vec3 eyePos = actorEntityPos.add(0.0, entity.getEyeHeight(), 0.0);
+                Vec3 targetRayPos = new Vec3(candidatePos.x, entity.getY() + entity.getEyeHeight(), candidatePos.z);
+                HitResult hitResult = level.clip(new ClipContext(eyePos, targetRayPos, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, entity));
+
+                if (hitResult.getType() == HitResult.Type.BLOCK) {
+                    if (hitResult.getLocation().distanceTo(actorEntityPos) < pokemonWidth) finalPos = basePos;
+                    else finalPos = new Vec3(hitResult.getLocation().x, candidatePos.y, hitResult.getLocation().z);
+                }
+            }
+        }
+
+        return finalPos;
     }
 }
