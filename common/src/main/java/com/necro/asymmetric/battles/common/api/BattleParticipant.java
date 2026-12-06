@@ -289,19 +289,21 @@ public interface BattleParticipant<T extends BattleActor> {
         if (herdSize == 0 && herdLeader == null) return null;
 
         PokemonEntity leaderEntity;
-        List<PokemonEntity> pokemonList = new ArrayList<>();
         if (herdLeader == null) leaderEntity = pokemonEntity;
         else leaderEntity = (PokemonEntity) ((ServerLevel) pokemonEntity.level()).getEntity(UUID.fromString(herdLeader));
-
         if (leaderEntity == null || !leaderEntity.getBrain().hasMemoryValue(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES)) return null;
-        pokemonList.add(leaderEntity);
+
+        List<PokemonEntity> pokemonList = new ArrayList<>();
+        if (leaderEntity.getPokemon().getOwnerUUID() == null) pokemonList.add(leaderEntity);
         leaderEntity.getBrain().getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES).orElseThrow().findAll(entity -> {
-            if (!entity.getBrain().hasMemoryValue(CobblemonMemories.HERD_LEADER)) return false;
-            return entity.getBrain().getMemory(CobblemonMemories.HERD_LEADER).orElseThrow().equalsIgnoreCase(leaderEntity.getStringUUID());
+            if (!(entity instanceof PokemonEntity pokemon)) return false;
+            if (pokemon.getPokemon().getOwnerUUID() != null) return false;
+            return pokemon.getBrain().getMemory(CobblemonMemories.HERD_LEADER).map(leader -> leader.equalsIgnoreCase(leaderEntity.getStringUUID())).orElse(false);
         }).forEach(entity -> {
             if (pokemonList.size() < 6) pokemonList.add((PokemonEntity) entity);
         });
 
+        if (pokemonList.isEmpty()) return null;
         return horde(pokemonList, fleeDistance);
     }
 
