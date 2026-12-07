@@ -10,6 +10,7 @@ import com.cobblemon.mod.common.battles.actor.PokemonBattleActor;
 import com.cobblemon.mod.common.battles.pokemon.BattlePokemon;
 import com.cobblemon.mod.common.entity.npc.NPCBattleActor;
 import com.necro.asymmetric.battles.common.api.actor.HordeBattleActor;
+import com.necro.asymmetric.battles.common.battle.AsymmetricActorType;
 import com.necro.asymmetric.battles.common.battle.InvalidDummyActorError;
 import com.necro.asymmetric.battles.common.api.actor.DummyBattleActor;
 import com.necro.asymmetric.battles.common.compat.ModCompat;
@@ -148,7 +149,7 @@ public class AsymmetricBattleBuilder {
         List<PlayerPartyStore> playerPartyStores = new ArrayList<>();
         ErroredBattleStart errors = new ErroredBattleStart();
 
-        if (p1 instanceof DummyBattleActor || p2 instanceof DummyBattleActor) {
+        if (p1.getType() == AsymmetricActorType.DUMMY || p2.getType() == AsymmetricActorType.DUMMY) {
             errors.getGeneralErrors().add(new InvalidDummyActorError());
         }
         else {

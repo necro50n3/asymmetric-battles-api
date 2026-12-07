@@ -14,9 +14,9 @@ import com.cobblemon.mod.common.battles.pokemon.BattlePokemon;
 import com.cobblemon.mod.common.battles.runner.ShowdownService;
 import com.cobblemon.mod.common.pokemon.Pokemon;
 import com.cobblemon.mod.common.pokemon.evolution.progress.LastBattleCriticalHitsEvolutionProgress;
-import com.necro.asymmetric.battles.common.api.actor.DummyBattleActor;
 import com.necro.asymmetric.battles.common.api.spawning.BattleSpawnPool;
 import com.necro.asymmetric.battles.common.api.spawning.BattleSpawnablePosition;
+import com.necro.asymmetric.battles.common.battle.AsymmetricActorType;
 import com.necro.asymmetric.battles.common.network.AsymmetricNetworkMessages;
 import com.necro.asymmetric.battles.common.registry.SpawnPoolTypeRegistry;
 import com.necro.asymmetric.battles.common.util.AsymmetricUtils;
@@ -108,7 +108,7 @@ public class AsymmetricAPI {
         int index = -1;
         BattleActor[] actors = battle.getSide1().getActors();
         for (int i = 0; i < actors.length; i++) {
-            if (actors[i] instanceof DummyBattleActor) {
+            if (actors[i].getType() == AsymmetricActorType.DUMMY) {
                 index = i;
                 break;
             }
@@ -151,7 +151,7 @@ public class AsymmetricAPI {
                 .forEach(EvolutionProgress::reset);
         });
         if (actor instanceof PlayerBattleActor playerActor) {
-            BattleActor foeActor = Arrays.stream(battleSide.getOppositeSide().getActors()).filter(a -> !(a instanceof DummyBattleActor)).findFirst().orElse(null);
+            BattleActor foeActor = Arrays.stream(battleSide.getOppositeSide().getActors()).filter(a -> a.getType() != AsymmetricActorType.DUMMY).findFirst().orElse(null);
             ResourceLocation theme = foeActor != null ? AsymmetricBattleBuilder.getBattleTheme(foeActor) : null;
             if (theme != null) playerActor.setBattleTheme(theme);
         }

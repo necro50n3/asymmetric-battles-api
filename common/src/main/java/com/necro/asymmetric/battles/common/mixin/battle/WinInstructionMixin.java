@@ -11,7 +11,6 @@ import com.cobblemon.mod.common.battles.pokemon.BattlePokemon;
 import com.cobblemon.mod.common.entity.pokemon.PokemonEntity;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
-import com.necro.asymmetric.battles.common.api.actor.DummyBattleActor;
 import com.necro.asymmetric.battles.common.battle.AsymmetricActorType;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -19,10 +18,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
 
 @Mixin(WinInstruction.class)
 public abstract class WinInstructionMixin {
@@ -42,7 +38,7 @@ public abstract class WinInstructionMixin {
     private boolean fixWildWin(boolean original, @Local(argsOnly = true) PokemonBattle battle) {
         if (!original) return false;
         if (!Arrays.stream(battle.getSide2().getActors()).allMatch(actor -> actor.getType() == ActorType.WILD || actor.getType() == AsymmetricActorType.DUMMY)) return true;
-        else if (battle.getSide1().getActors().length > 1 && !(battle.getSide1().getActors()[1] instanceof DummyBattleActor)) return true;
+        else if (battle.getSide1().getActors().length > 1 && battle.getSide1().getActors()[1].getType() != AsymmetricActorType.DUMMY) return true;
         else if (battle.getSide1().getActors()[0].getType() != ActorType.PLAYER) return true;
 
         BattleActor nonPlayerActor;
@@ -97,7 +93,8 @@ public abstract class WinInstructionMixin {
 
         return ids.stream()
             .map(battle::getActor)
-            .filter(actor -> !(actor instanceof DummyBattleActor))
+            .filter(Objects::nonNull)
+            .filter(actor -> actor.getType() != AsymmetricActorType.DUMMY)
             .toList();
     }
 
@@ -118,12 +115,13 @@ public abstract class WinInstructionMixin {
 
         List<BattleActor> winners = ids.stream()
             .map(battle::getActor)
-            .filter(actor -> !(actor instanceof DummyBattleActor))
+            .filter(Objects::nonNull)
+            .filter(actor -> actor.getType() != AsymmetricActorType.DUMMY)
             .toList();
 
         List<BattleActor> trueLosers = new ArrayList<>();
         for (BattleActor actor : battle.getActors()) {
-            if (!(actor instanceof DummyBattleActor) && !winners.contains(actor)) trueLosers.add(actor);
+            if (actor.getType() != AsymmetricActorType.DUMMY && !winners.contains(actor)) trueLosers.add(actor);
         }
         return trueLosers;
     }
