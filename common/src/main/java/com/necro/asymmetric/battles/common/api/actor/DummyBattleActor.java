@@ -2,6 +2,7 @@ package com.necro.asymmetric.battles.common.api.actor;
 
 import com.cobblemon.mod.common.api.battles.model.actor.ActorType;
 import com.cobblemon.mod.common.api.battles.model.actor.BattleActor;
+import com.necro.asymmetric.battles.common.battle.AsymmetricActorType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import org.jetbrains.annotations.NotNull;
@@ -35,7 +36,7 @@ public class DummyBattleActor extends BattleActor {
 
     @Override
     public @NotNull ActorType getType() {
-        return ActorType.WILD;
+        return AsymmetricActorType.DUMMY;
     }
 
     @Override

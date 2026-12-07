@@ -5,6 +5,7 @@
   "mixins": [
     "DebugMixin",
     "battle.ActiveBattlePokemonMixin",
+    "battle.ActorTypeMixin",
     "battle.BattleActorMixin",
     "battle.BattleBuilderMixin",
     "battle.BattleFormatMixin",
@@ -32,6 +33,7 @@
     "client.BattleMoveSelectionMixin",
     "client.BattleOverlayMixin",
     "client.BattleTargetSelectionMixin",
+    "client.ClientBattleMixin",
     "client.ClientPlayerActionRequestsMixin",
     "client.InteractionWheelGuiFactoryMixin",
     "client.PartySendBindingMixin",

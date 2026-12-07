@@ -12,6 +12,7 @@ import com.cobblemon.mod.common.client.gui.battle.subscreen.BattleGeneralActionS
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
+import com.necro.asymmetric.battles.common.battle.AsymmetricActorType;
 import kotlin.Unit;
 import kotlin.jvm.functions.Function0;
 import net.minecraft.client.Minecraft;
@@ -47,7 +48,7 @@ public abstract class BattleGeneralActionSelectionMixin {
         ClientBattle battle = original.call(instance);
         if (battle == null) return null;
         List<ClientBattleActor> wildActors = battle.getSide2().getActors();
-        if (wildActors.isEmpty() || wildActors.stream().anyMatch(actor -> actor.getType() != ActorType.WILD)) return battle;
+        if (wildActors.isEmpty() || wildActors.stream().anyMatch(actor -> actor.getType() != ActorType.WILD && actor.getType() != AsymmetricActorType.DUMMY)) return battle;
 
         int tempActive = 0;
         for (ActiveClientBattlePokemon pokemon : battle.getSide2().getActiveClientBattlePokemon()) {

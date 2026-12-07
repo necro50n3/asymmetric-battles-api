@@ -18,7 +18,6 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalBooleanRef;
-import com.necro.asymmetric.battles.common.api.actor.DummyBattleActor;
 import kotlin.Unit;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -94,7 +93,7 @@ public abstract class EmptyPokeBallEntityMixin extends ThrowableItemProjectile {
                 break;
             }
         }
-        if (hitActor == null || hitActor.getType() != ActorType.WILD || hitActor instanceof DummyBattleActor) {
+        if (hitActor == null || hitActor.getType() != ActorType.WILD) {
             original.call(instance, component);
             return;
         }

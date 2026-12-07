@@ -12,6 +12,7 @@ import com.cobblemon.mod.common.entity.pokemon.PokemonEntity;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.necro.asymmetric.battles.common.api.actor.DummyBattleActor;
+import com.necro.asymmetric.battles.common.battle.AsymmetricActorType;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -40,7 +41,7 @@ public abstract class WinInstructionMixin {
     )
     private boolean fixWildWin(boolean original, @Local(argsOnly = true) PokemonBattle battle) {
         if (!original) return false;
-        if (!Arrays.stream(battle.getSide2().getActors()).allMatch(actor -> actor.getType() == ActorType.WILD)) return true;
+        if (!Arrays.stream(battle.getSide2().getActors()).allMatch(actor -> actor.getType() == ActorType.WILD || actor.getType() == AsymmetricActorType.DUMMY)) return true;
         else if (battle.getSide1().getActors().length > 1 && !(battle.getSide1().getActors()[1] instanceof DummyBattleActor)) return true;
         else if (battle.getSide1().getActors()[0].getType() != ActorType.PLAYER) return true;
 
