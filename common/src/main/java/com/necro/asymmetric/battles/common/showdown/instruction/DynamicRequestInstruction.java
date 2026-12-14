@@ -40,5 +40,12 @@ public record DynamicRequestInstruction(BattleMessage message) implements Interp
                 return Unit.INSTANCE;
             });
         }
+        else if (actor instanceof AIBattleActor aiBattleActor) {
+            battle.dispatchGo(() -> {
+                actor.setMustChoose(true);
+                aiBattleActor.onChoiceRequested();
+                return Unit.INSTANCE;
+            });
+        }
     }
 }

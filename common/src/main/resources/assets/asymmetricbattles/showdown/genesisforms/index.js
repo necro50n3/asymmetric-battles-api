@@ -61,10 +61,12 @@ function endBattle(battleId) {
 }
 
 function sendBattleMessage(battleId, messages) {
-    const battleStream = battleMap.get(battleId);
-    for (const element of messages) {
-        battleStream.write(element);
-    }
+	const battleStream = battleMap.get(battleId);
+	if (battleStream != null) {
+	    for (const element of messages) {
+    	    battleStream.write(element);
+        }
+	}
 }
 
 function getTypeChart() {

@@ -45,8 +45,10 @@ function startBattle(graalShowdown, battleId, requestMessages) {
 
 function sendBattleMessage(battleId, messages) {
 	const battleStream = battleMap.get(battleId);
-	for (const element of messages) {
-		battleStream.write(element);
+	if (battleStream != null) {
+	    for (const element of messages) {
+    	    battleStream.write(element);
+        }
 	}
 }
 
