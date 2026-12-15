@@ -9,6 +9,7 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
+import com.necro.asymmetric.battles.common.AsymmetricBattlesAPI;
 import com.necro.asymmetric.battles.common.api.AsymmetricBattleBuilder;
 import com.necro.asymmetric.battles.common.api.BattleParticipant;
 import com.necro.asymmetric.battles.common.events.AsymmetricEvents;
@@ -34,7 +35,7 @@ public class BattleBuilderMixin {
         remap = false
     )
     private BattleFormat modifyBattleFormat(BattleFormat battleFormat) {
-        return BattleFormat.Companion.getGEN_9_MULTI();
+        return AsymmetricBattlesAPI.CONFIG.WILD_BATTLE_FORMAT.format();
     }
 
     @Inject(method = "pve(Lnet/minecraft/server/level/ServerPlayer;Lcom/cobblemon/mod/common/entity/pokemon/PokemonEntity;Ljava/util/UUID;Lcom/cobblemon/mod/common/battles/BattleFormat;ZZFLcom/cobblemon/mod/common/api/storage/party/PartyStore;)Lcom/cobblemon/mod/common/battles/BattleStartResult;", at = @At("HEAD"), remap = false, cancellable = true)

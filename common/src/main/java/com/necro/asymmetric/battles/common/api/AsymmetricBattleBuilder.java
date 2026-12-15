@@ -9,12 +9,14 @@ import com.cobblemon.mod.common.battles.actor.PlayerBattleActor;
 import com.cobblemon.mod.common.battles.actor.PokemonBattleActor;
 import com.cobblemon.mod.common.battles.pokemon.BattlePokemon;
 import com.cobblemon.mod.common.entity.npc.NPCBattleActor;
+import com.necro.asymmetric.battles.common.AsymmetricBattlesAPI;
 import com.necro.asymmetric.battles.common.api.actor.HordeBattleActor;
 import com.necro.asymmetric.battles.common.battle.AsymmetricActorType;
 import com.necro.asymmetric.battles.common.battle.InvalidDummyActorError;
 import com.necro.asymmetric.battles.common.api.actor.DummyBattleActor;
 import com.necro.asymmetric.battles.common.compat.ModCompat;
 import com.necro.asymmetric.battles.common.compat.rctapi.RCTAsymmetricCompat;
+import com.necro.asymmetric.battles.common.config.DefaultBattleFormat;
 import com.necro.asymmetric.battles.common.events.AsymmetricEvents;
 import com.necro.asymmetric.battles.common.events.BattleInitEvent;
 import com.necro.asymmetric.battles.common.util.PokemonLocatorUtils;
@@ -201,8 +203,8 @@ public class AsymmetricBattleBuilder {
         checkActor(p1, errors, format, getBattleTheme(p2), -1, List.of());
 
         if (errors.isEmpty()) {
-            BattleSide side1 = new BattleSide(p1, BattleParticipant.dummy().toActor());
-            BattleSide side2 = new BattleSide(p2, BattleParticipant.dummy().toActor());
+            BattleSide side1 = AsymmetricBattlesAPI.CONFIG.WILD_BATTLE_FORMAT == DefaultBattleFormat.SINGLES ? new BattleSide(p1) : new BattleSide(p1, BattleParticipant.dummy().toActor());
+            BattleSide side2 = AsymmetricBattlesAPI.CONFIG.WILD_BATTLE_FORMAT == DefaultBattleFormat.SINGLES ? new BattleSide(p2) : new BattleSide(p2, BattleParticipant.dummy().toActor());
             PokemonLocatorUtils.rearrangeBattle(side1, side2);
             return BattleRegistry.startBattle(format, side1, side2, true)
                 .ifSuccessful(battle -> {
