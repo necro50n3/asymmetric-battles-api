@@ -49,7 +49,7 @@ public class RequestInteractionsHandlerMixin {
         if (AsymmetricBattlesAPI.CONFIG.ENABLE_BATTLE_JOIN) {
             PokemonBattle battle = BattleRegistry.getBattleByParticipatingPlayerId(packet.getTargetId());
             if (battle == null) battle = BattleRegistry.getBattleByParticipatingPlayer(player);
-            if (battle == null || !battle.isPvW() || !AsymmetricUtils.isFormat(battle, "multi", "horde")) return original.call(instance);
+            if (battle == null || !battle.isPvW() || battle.getFormat().getBattleType().getActorsPerSide() <= 1) return original.call(instance);
 
             BattleActor actor = battle.getActor(packet.getTargetId());
             if (!(actor instanceof PlayerBattleActor target)) return original.call(instance);
