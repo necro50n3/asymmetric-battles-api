@@ -9,14 +9,12 @@ import com.cobblemon.mod.common.battles.actor.PlayerBattleActor;
 import com.cobblemon.mod.common.battles.actor.PokemonBattleActor;
 import com.cobblemon.mod.common.battles.pokemon.BattlePokemon;
 import com.cobblemon.mod.common.entity.npc.NPCBattleActor;
-import com.necro.asymmetric.battles.common.AsymmetricBattlesAPI;
 import com.necro.asymmetric.battles.common.api.actor.HordeBattleActor;
 import com.necro.asymmetric.battles.common.battle.AsymmetricActorType;
 import com.necro.asymmetric.battles.common.battle.InvalidDummyActorError;
 import com.necro.asymmetric.battles.common.api.actor.DummyBattleActor;
 import com.necro.asymmetric.battles.common.compat.ModCompat;
 import com.necro.asymmetric.battles.common.compat.rctapi.RCTAsymmetricCompat;
-import com.necro.asymmetric.battles.common.config.DefaultBattleFormat;
 import com.necro.asymmetric.battles.common.events.AsymmetricEvents;
 import com.necro.asymmetric.battles.common.events.BattleInitEvent;
 import com.necro.asymmetric.battles.common.util.PokemonLocatorUtils;
@@ -24,6 +22,7 @@ import kotlin.Unit;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
@@ -39,6 +38,23 @@ import java.util.*;
  * </ul>
  */
 public class AsymmetricBattleBuilder {
+    /**
+     * Creates a {@link BattleSide} with a variable number of actors and the specified number of actors per side.
+     * If {@code actorsPerSide} is greater than the number of provided actors, the remaining actors will be filled with dummy actors.
+     *
+     * @param actorsPerSide  The number of actors per side.
+     * @param actors         The actors for the side.
+     * @return A {@link BattleSide} object.
+     * @see DummyBattleActor
+     */
+    public static BattleSide createSide(int actorsPerSide, @NotNull BattleActor actor, BattleActor @NotNull ... actors) {
+        BattleActor[] result = new BattleActor[actorsPerSide];
+        result[0] = actor;
+        for (int i = 1; i < actorsPerSide; i++) {
+            result[i] = i - 1 < actors.length ? actors[i - 1] : BattleParticipant.dummy().toActor();
+        }
+        return new BattleSide(result);
+    }
 
     /**
      * Starts a standard battle between a player and an opposing participant.
@@ -70,8 +86,8 @@ public class AsymmetricBattleBuilder {
         checkActor(p2, errors, format, getBattleTheme(p1), format.getAdjustLevel(), battlePartyStores);
 
         if (errors.isEmpty()) {
-            BattleSide side1 = new BattleSide(p1);
-            BattleSide side2 = new BattleSide(p2);
+            BattleSide side1 = createSide(format.getBattleType().getActorsPerSide(), p1);
+            BattleSide side2 = createSide(format.getBattleType().getActorsPerSide(), p2);
             PokemonLocatorUtils.rearrangeBattle(side1, side2);
             return BattleRegistry.startBattle(format, side1, side2, true)
                 .ifSuccessful(battle -> {
@@ -164,8 +180,8 @@ public class AsymmetricBattleBuilder {
         }
 
         if (errors.isEmpty()) {
-            BattleSide side1 = new BattleSide(p1, p3);
-            BattleSide side2 = new BattleSide(p2, p4);
+            BattleSide side1 = createSide(format.getBattleType().getActorsPerSide(), p1, p3);
+            BattleSide side2 = createSide(format.getBattleType().getActorsPerSide(), p2, p4);
             PokemonLocatorUtils.rearrangeBattle(side1, side2);
             return BattleRegistry.startBattle(format, side1, side2, true)
                 .ifSuccessful(battle -> {
@@ -203,8 +219,8 @@ public class AsymmetricBattleBuilder {
         checkActor(p1, errors, format, getBattleTheme(p2), -1, List.of());
 
         if (errors.isEmpty()) {
-            BattleSide side1 = AsymmetricBattlesAPI.CONFIG.WILD_BATTLE_FORMAT == DefaultBattleFormat.SINGLES ? new BattleSide(p1) : new BattleSide(p1, BattleParticipant.dummy().toActor());
-            BattleSide side2 = AsymmetricBattlesAPI.CONFIG.WILD_BATTLE_FORMAT == DefaultBattleFormat.SINGLES ? new BattleSide(p2) : new BattleSide(p2, BattleParticipant.dummy().toActor());
+            BattleSide side1 = createSide(format.getBattleType().getActorsPerSide(), p1);
+            BattleSide side2 = createSide(format.getBattleType().getActorsPerSide(), p2);
             PokemonLocatorUtils.rearrangeBattle(side1, side2);
             return BattleRegistry.startBattle(format, side1, side2, true)
                 .ifSuccessful(battle -> {
