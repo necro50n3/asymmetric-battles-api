@@ -1,2 +1,2 @@
-_ Fixed an issue with pastured Pokémon joining horde battles with wild Pokémon.
-- Fixed compatibility with CobbleThemes and other client-sided wild battle handlers.
+- Added a config option to disable wild multi battles, sos encounters and battle join requests.
+- Fixed an issue with AI battle actors hanging a battle when joining mid-battle.
