@@ -1,2 +1,1 @@
-- Added a config option to disable wild multi battles, sos encounters and battle join requests.
-- Fixed an issue with AI battle actors hanging a battle when joining mid-battle.
+- Fixed imposter to work in asymmetric multi battles.
