@@ -5,7 +5,7 @@
     onStart(pokemon) {
         if (!this.effectState.switchingIn) return;
         let target = pokemon.side.foe.active[pokemon.side.foe.active.length - 1 - pokemon.position];
-        if (!target) target = pokemon.side.foes()[0];
+        if (!target) target = pokemon.side.foes().find(foe => !foe.fainted);
         if (target) pokemon.transformInto(target, this.dex.abilities.get('imposter'));
         this.effectState.switchingIn = false;
     },
